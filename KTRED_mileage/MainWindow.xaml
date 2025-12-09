@@ -1,0 +1,1118 @@
+﻿<Window x:Class="KTRED_mileage.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:ktred_mileage="clr-namespace:KTRED_mileage" xmlns:system="clr-namespace:System;assembly=System.Runtime"
+        mc:Ignorable="d"
+        Title="KTRED Mileage" Height="900" Width="1500"
+        xmlns:local="clr-namespace:KTRED_mileage">
+        <!--Icon="pack://application:,,,/Resources/icon.ico"-->
+    <Window.DataContext>
+        <local:MainViewModel/>
+    </Window.DataContext>
+    <Window.Resources>
+        <local:IndexConverter x:Key="IndexConverter"/>
+        <local:MileageToBackgroundConverter x:Key="MileageToBackgroundConverter" />
+    </Window.Resources>
+    <Grid d:IsHidden="False">
+        <TabControl SelectionChanged="TabControl_SelectionChanged">
+            <TabItem Header="Пробіг загальний" FontSize="18">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="299*"></ColumnDefinition>
+                        <ColumnDefinition Width="90*"></ColumnDefinition>
+                        <ColumnDefinition Width="209*"/>
+                        <ColumnDefinition Width="299*"></ColumnDefinition>
+                        <ColumnDefinition Width="299*"></ColumnDefinition>
+                        <ColumnDefinition Width="299*"></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Name="GeneralMileageButtonsGrid" Grid.ColumnSpan="2" Margin="0,0,90,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <Button Grid.Row="0" Name="GeneralMileageButton"
+                                Width="200"
+                                FontSize="18"
+                                Height="50"
+                                Content="Загальний пробіг"
+                                Click="GeneralMileageButton_Click">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    Вивести останній зафіксований пробіг
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <Button Grid.Row="1" Name="GeneralMileageImportButton"
+                                Width="200"
+                                FontSize="18"
+                                Height="50"
+                                Content="Імпортувати пробіги"
+                                Click="GeneralMileageImportButton_Click">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    Додати пробіги за місяць з Excel-файлу
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <Button Grid.Row="2" Name="GeneralMileageExportButton"
+                                Width="200"
+                                FontSize="18"
+                                Height="50"
+                                Content="Експортувати пробіги"
+                                Click="GeneralMileageExportButton_Click">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    Експортувати останні пробіги з бази даних у Excel-файл
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <Button Grid.Row="3" Name="GeneralMileageDisplayButton"
+                                Width="200"
+                                FontSize="18"
+                                Height="50"
+                                Content="Вивести на екран"
+                                Click="GeneralMileageDisplayButton_Click">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    Вивести на екран пробіги станом на обрану дату (вказати дату)
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <ComboBox Grid.Row="4" x:Name="DisplayMonthComboBox" Width="80" 
+                                   Margin="50, 0, 0, 0" 
+                                   SelectionChanged="DisplayMonthComboBox_SelectionChanged"
+                                   VerticalAlignment="Top"
+                                   HorizontalAlignment="Left"
+                                   BorderBrush="Black"
+                                   BorderThickness="2"
+                                  MaxDropDownHeight="150">
+                            <ComboBoxItem Content="01" Tag="01"/>
+                            <ComboBoxItem Content="02" Tag="02"/>
+                            <ComboBoxItem Content="03" Tag="03"/>
+                            <ComboBoxItem Content="04" Tag="04"/>
+                            <ComboBoxItem Content="05" Tag="05"/>
+                            <ComboBoxItem Content="06" Tag="06"/>
+                            <ComboBoxItem Content="07" Tag="07"/>
+                            <ComboBoxItem Content="08" Tag="08"/>
+                            <ComboBoxItem Content="09" Tag="09"/>
+                            <ComboBoxItem Content="10" Tag="10"/>
+                            <ComboBoxItem Content="11" Tag="11"/>
+                            <ComboBoxItem Content="12" Tag="12"/>
+                        </ComboBox>
+                        <ComboBox Grid.Row="4" x:Name="DisplayYearComboBox" Width="100" 
+                                   SelectionChanged="DisplayYearComboBox_SelectionChanged"
+                                   Margin="0, 0, 50, 0" 
+                                   VerticalAlignment="Top"
+                                   HorizontalAlignment="Right"
+                                   BorderBrush="Black"
+                                   BorderThickness="2"
+                                  MaxDropDownHeight="150"/>
+                        <Button Grid.Row="5" Name="GeneralMileageAddToFileButton"
+                                Width="200"
+                                FontSize="18"
+                                Height="50"
+                                Content="Додати у файл"
+                                Click="GeneralMileageAddToFileButton_Click">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    Додати у Excel-файл останні пробіги з бази даних (вказати дату)
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <ComboBox Grid.Row="6" x:Name="AddToFileMonthComboBox" Width="80" 
+                                  Margin="50, 0, 0, 0" 
+                                  SelectionChanged="AddToFileMonthComboBox_SelectionChanged"
+                                  VerticalAlignment="Top"
+                                  HorizontalAlignment="Left"
+                                  BorderBrush="Black"
+                                  BorderThickness="2"
+                                  MaxDropDownHeight="150">
+                            <ComboBoxItem Content="01" Tag="01"/>
+                            <ComboBoxItem Content="02" Tag="02"/>
+                            <ComboBoxItem Content="03" Tag="03"/>
+                            <ComboBoxItem Content="04" Tag="04"/>
+                            <ComboBoxItem Content="05" Tag="05"/>
+                            <ComboBoxItem Content="06" Tag="06"/>
+                            <ComboBoxItem Content="07" Tag="07"/>
+                            <ComboBoxItem Content="08" Tag="08"/>
+                            <ComboBoxItem Content="09" Tag="09"/>
+                            <ComboBoxItem Content="10" Tag="10"/>
+                            <ComboBoxItem Content="11" Tag="11"/>
+                            <ComboBoxItem Content="12" Tag="12"/>
+                        </ComboBox>
+                        <ComboBox Grid.Row="6" x:Name="AddToFileYearComboBox" Width="100" 
+                                  SelectionChanged="AddToFileYearComboBox_SelectionChanged"
+                                  Margin="0, 0, 50, 0" 
+                                  VerticalAlignment="Top"
+                                  HorizontalAlignment="Right"
+                                  BorderBrush="Black"
+                                  BorderThickness="2"
+                                  MaxDropDownHeight="150"/>
+                    </Grid>
+                    <Grid Grid.Column="1" Grid.ColumnSpan="5" Name="GeneralMileageDataGrid" Margin="10,10,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="50"></RowDefinition>
+                            <RowDefinition Height="*"></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" 
+                                   Text="Пробіг тролейбусів"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   FontSize="20"/>
+                        
+                        <DataGrid Grid.Row="1" 
+                                  ItemsSource="{Binding Trolleybuses}" 
+                                  AutoGenerateColumns="False" 
+                                  CanUserAddRows="False" 
+                                  IsReadOnly="True"
+                                  HeadersVisibility="Column"
+                                  AlternationCount="1000"
+                                  EnableRowVirtualization="False">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
+                                                                Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
+                                                       HorizontalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="*" />
+                                <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
+                                <DataGridTextColumn Header="Пробіг за місяць" Binding="{Binding monthMileage, StringFormat={}{0:0.0}}" Width="150"/>
+                                <DataGridTextColumn Header="Пробіг між ТО2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="150"/>
+                                <DataGridTextColumn Header="Пробіг між СР2" Binding="{Binding sr2Mileage, StringFormat={}{0:0.0}}" Width="200"/>
+                                <DataGridTextColumn Header="Пробіг загальний" Binding="{Binding generalMileage, StringFormat={}{0:0.0}}" Width="200"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                    <Grid Grid.Column="1" Grid.ColumnSpan="5" Name="GeneralMileageDisplayOnScreenGrid" 
+                          Margin="10,10,10,10" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="50"></RowDefinition>
+                            <RowDefinition Height="*"></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" 
+                                    Text="Пробіг тролейбусів станом на "
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                    FontSize="20"
+                                   Name="GeneralMileageDisplayTextBlock"/>
+                        <Button Grid.Row="0"
+                                Name="GeneralMileageImportSaveButton"
+                                Content="Зберегти"
+                                Width="120"
+                                Height="40"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="50, 0"
+                                Click="GeneralMileageImportSaveButton_Click"
+                                Visibility="Collapsed"></Button>
+                        <DataGrid Grid.Row="1" 
+                                   ItemsSource="{Binding TrolleybusCollection}" 
+                                   AutoGenerateColumns="False" 
+                                   CanUserAddRows="False" 
+                                   IsReadOnly="True"
+                                   HeadersVisibility="Column"
+                                   AlternationCount="1000"
+                                   x:Name="DisplayOnScreenDatagrid"
+                                   EnableRowVirtualization="False">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
+                                     Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
+                            HorizontalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="*" />
+                                <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
+                                <DataGridTextColumn Header="Пробіг за місяць" Binding="{Binding monthMileage, StringFormat={}{0:0.0}}" Width="150"/>
+                                <DataGridTextColumn Header="Пробіг між ТО2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="150"/>
+                                <DataGridTextColumn Header="Пробіг між СР2" Binding="{Binding sr2Mileage, StringFormat={}{0:0.0}}" Width="200"/>
+                                <DataGridTextColumn Header="Пробіг загальний" Binding="{Binding generalMileage, StringFormat={}{0:0.0}}" Width="200"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Додати пробіг" FontSize="18">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0"
+                                   Text="Обрати тролейбус [бортовий номер]:"
+                                   FontSize="20"
+                                   Margin="22, 20"
+                                   VerticalAlignment="Top"
+                                   HorizontalAlignment="Left"
+                                   Width="400"
+                                   TextWrapping="Wrap"/>
+                        <ComboBox Grid.Row ="0"
+                                  Name="AddMileageChooseTrolleybusCombobox"
+                                  HorizontalAlignment="Right" 
+                                  VerticalAlignment="Top" 
+                                  Width="200"
+                                  FontSize="20"
+                                  Margin="20"
+                                  ItemsSource="{Binding TrolleybusNumbers}"
+                                  Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  SelectedItem="{Binding SelectedTrolleybus, Mode=TwoWay}"
+                                  IsTextSearchEnabled="False"
+                                  IsEditable="True"/>
+                        <Button Grid.Row="0"
+                                Name="AddMileageChooseTrolleybusOkButton"
+                                Width="100"
+                                Height="35"
+                                Content="ОК"
+                                FontSize="18"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="20, 0"
+                                Click="AddMileageChooseTrolleybusOkButton_Click"/>
+                        <TextBox Grid.Row="1" Grid.RowSpan="3"
+                                 Name="AddMileageInfoTextbox"
+                                 Text="ІНФО"
+                                 VerticalAlignment="Stretch"
+                                 HorizontalAlignment="Stretch"
+                                 FontSize="17"
+                                 Margin="22, 20"
+                                 TextWrapping="Wrap"
+                                 Visibility="Hidden"
+                                 IsReadOnly="True"
+                                 IsReadOnlyCaretVisible="False"
+                                 FocusVisualStyle="{x:Null}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 BorderBrush="Transparent"/>
+                    </Grid>
+                    <Grid Grid.Column="1" Name="AddMileageGrid" Visibility="Hidden">
+                        <Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition Height="140"></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top" 
+                                    Margin="20, 22"
+                                    Text="Введіть пробіг за місяць:"
+                                    FontSize="20"/>
+                        <TextBox Grid.Row="0" Grid.Column="0"
+                                 Name="AddMileagePerMonthTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <Button Grid.Row="0"
+                                Name="AddMileageCalculateButton"
+                                Width="200"
+                                Height="35"
+                                Content="Розрахувати"
+                                FontSize="18"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="50, 0"
+                                Click="AddMileageCalculateButton_Click"/>
+                        <TextBox Grid.Row="1"
+                                 Name="CalculatedMileageInfoTextbox"
+                                 Text="ІНФО"
+                                 VerticalAlignment="Stretch"
+                                 HorizontalAlignment="Stretch"
+                                 FontSize="17"
+                                 Margin="22, 20"
+                                 TextWrapping="Wrap"
+                                 Visibility="Hidden"
+                                 IsReadOnly="True"
+                                 IsReadOnlyCaretVisible="False"
+                                 FocusVisualStyle="{x:Null}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 BorderBrush="Transparent"/>
+                        <Button Grid.Row="2"
+                                Name="AddMileageSaveButton"
+                                Width="200"
+                                Height="35"
+                                Content="Зберегти"
+                                FontSize="18"
+                                Padding="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Top"
+                                Margin="0, 20"
+                                Click="AddMileageSaveButton_Click"/> 
+                        <Button Grid.Row="2"
+                                Name="AddMileageExitButton"
+                                Width="200"
+                                Height="35"
+                                Content="Вийти"
+                                FontSize="18"
+                                Padding="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Bottom"
+                                Margin="0, 20"
+                                Click="AddMileageExitButton_Click"/>
+
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Розрахунок ТО2" FontSize="18" x:Name="To2CalculateTab">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="500"></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="100"></RowDefinition>
+                        <RowDefinition Height="100"></RowDefinition>
+                        <RowDefinition Height="100"></RowDefinition>
+                        <RowDefinition Height="100"></RowDefinition>
+                        <RowDefinition Height="100"></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Column="0" Grid.Row="0"
+                               Text="Для розрахунку ТО-2 оберіть файл з місячними пробігами: "
+                               TextWrapping="Wrap"
+                               Width="250"
+                               Margin="12, 00, 0, 0"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="0" Grid.Row="0"
+                            Name="To2ChooseFileButton"
+                            Content="Обрати файл"
+                            Width="150"
+                            Height="50"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right"
+                            Margin="0, 10, 10, 0" 
+                            Click="To2ChooseFileButton_Click"/>
+                    <TextBox Grid.Row="1" Grid.Column="0"
+                             IsReadOnly="True"
+                             Name="To2FileNameTextbox"
+                             Text=""
+                             Width="200"
+                             Height="50"
+                             HorizontalAlignment="Left"
+                             VerticalAlignment="Center"
+                             Margin="12, 0, 0, 0"
+                             TextAlignment="Left"
+                             VerticalContentAlignment="Center"/>
+                    <Button Grid.Column="0" Grid.Row="1"
+                            Name="To2CalculateButton"
+                            Content="Розрахувати"
+                            Width="150"
+                            Height="50"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right"
+                            Margin="0, 0, 10, 0"
+                            IsEnabled="False"
+                            Click="To2CalculateButton_Click"/>
+                    <Button Grid.Column="0" Grid.Row="2"
+                            Name="To2ToFileButton"
+                            Content="Експортувати"
+                            Width="150"
+                            Height="50"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right"
+                            Margin="0, 0, 10, 0"
+                            IsEnabled="False"
+                            Click="To2ToFileButton_Click"/>
+                    <Button Grid.Column="0" Grid.Row="3"
+                            Name="To2SaveButton"
+                            Content="Зберегти"
+                            Width="150"
+                            Height="50"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right"
+                            Margin="0, 0, 10, 0"
+                            IsEnabled="False"
+                            Click="To2SaveButton_Click"/>                    
+                    <Button Grid.Column="0" Grid.Row="4"
+                            Name="To2ExitButton"
+                            Content="Закрити"
+                            Width="150"
+                            Height="50"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right"
+                            Margin="0, 0, 10, 0"
+                            IsEnabled="True"
+                            Click="To2ExitButton_Click"/>
+                    <GridSplitter Height="800"
+                                  Width="2"
+                                  Background="Black"
+                                  Grid.RowSpan="6"></GridSplitter>
+                    <TextBlock Grid.Row="0" Grid.Column="1"
+                               Name="To2Textblock"
+                               Text="Список тролейбусів для проходження ТО-2:"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               FontSize="22"
+                               Visibility="Visible"/>
+
+                    <DataGrid Grid.Row="1" Grid.RowSpan="5" Grid.Column="1"
+                              Name="To2CalculateDatagrid"
+                              Margin="10"
+                              ItemsSource="{Binding TrolleybusCollection}" 
+                              AutoGenerateColumns="False" 
+                              CanUserAddRows="False" 
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              AlternationCount="1000"
+                              Visibility="Visible"
+                              EnableRowVirtualization="False">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
+                                                    Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
+                                                    TextAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="100" />
+                            <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="150"/>
+                            <DataGridTextColumn Header="Пробіг між ТО-2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="*" x:Name="To2DataGridTextColumnHeader">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Background" Value="{Binding to2Mileage, Converter={StaticResource MileageToBackgroundConverter}}"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Обрати" Width="200" x:Name="ChooseTrolleybuses">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding nextMonthTo2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <!-- 
+                    <DataGrid Grid.Row="1" Grid.RowSpan="3" Grid.Column="1"
+                              Name="To2CheckDatagrid"
+                              Margin="10"
+                              ItemsSource="{Binding TrolleybusCollection}" 
+                              AutoGenerateColumns="False" 
+                              CanUserAddRows="False" 
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              AlternationCount="1000"
+                              Visibility="Collapsed">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
+                                                    Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
+                                                    TextAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="150" />
+                            <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
+                            <DataGridTextColumn Header="Пробіг між ТО-2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="*" x:Name="To2CheckDataGridTextColumnHeader">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Background" Value="{Binding to2Mileage, Converter={StaticResource MileageToBackgroundConverter}}"/>
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Дата проходження ТО-2" Width="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <DatePicker SelectedDate="{Binding To2Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="" Width="50">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsTo2Passed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    -->
+                </Grid>
+
+            </TabItem>
+            <TabItem Header="Додати тролейбус" FontSize="18">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock />
+                    <Grid Grid.Row="0" Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="40,22"
+                                   Text="Введіть бортовий номер [4 цифри]*:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="0" Grid.Column="0"
+                                 Name="NewTrolleybusTailNumberTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top" 
+                                 Width="200" 
+                                 MaxLength="4"
+                                 FontSize="20"
+                                 PreviewTextInput="NewTrolleybusTailNumberTextbox_PreviewTextInput"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="40, 22"
+                                   Text="Введіть інвентарний номер*:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="1" Grid.Column="0"
+                                 Name="NewTrolleybusInventoryNumberTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top" 
+                                 Width="300" 
+                                 FontSize="20"
+                                 PreviewTextInput="NewTrolleybusInventoryNumberTextbox_PreviewTextInput"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="40, 22"
+                                   FontSize="20"
+                                   Text="Оберіть тип тролейбуса:"/>
+                        <ComboBox Grid.Row="2" x:Name="NewTrolleybusTypeComboBox"
+                                  ItemsSource="{Binding TrolleybusTypeNames}"
+                                  SelectedItem="{Binding SelectedTrolleybusType.typeName, Mode=TwoWay}"
+                                  IsTextSearchEnabled="False"
+                                  Width="200"
+                                  FontSize="18"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Top" 
+                                  Margin="50, 20"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="40, 22"
+                                   Text="Введіть дату введення в експлуатацію*:"
+                                   FontSize="20"/>
+                        <DatePicker Grid.Row="3" Grid.Column="0"
+                                    Name="NewTrolleybusStartDatePicker"
+                                    Width="200"
+                                    Margin="50, 20"
+                                    VerticalAlignment="Top"
+                                    HorizontalAlignment="Right"/>
+                        <Button Grid.Row="4" Grid.Column="0"
+                                Name="NewTrolleybusAddButton"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Width="200"
+                                Height="50"
+                                Content="Додати тролейбус"
+                                Click="NewTrolleybusAddButton_Click"/>
+
+                    </Grid>
+                    <GridSplitter Height="800"
+                                  Width="2"
+                                  Background="Black"></GridSplitter>
+                    <Grid Grid.Row="0" Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top" 
+                                    Margin="20, 22"
+                                    Text="Введіть пробіг за місяць:"
+                                    FontSize="20"/>
+                        <TextBox Grid.Row="0" Grid.Column="0"
+                                 Name="NewTrolleybusMileagePerMonthTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top" 
+                                    Margin="20, 22"
+                                    Text="Введіть пробіг між ТО-2:"
+                                    FontSize="20"/>
+                        <TextBox Grid.Row="1" Grid.Column="0"
+                                 Name="NewTrolleybusMileagePerTo2Textbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom" 
+                                    Margin="20, 50"
+                                    Text="Введіть дату останнього ТО-2:"
+                                    FontSize="20"/>
+                        <DatePicker Grid.Row="1" Grid.Column="0"
+                                    Name="NewTrolleybusLastTo2DatePicker"
+                                    Width="200"
+                                    Margin="50, 50"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 22"
+                                   Text="Введіть пробіг між СР-2:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="2" Grid.Column="0"
+                                 Name="NewTrolleybusMileagePerSr2Textbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom" 
+                                    Margin="20, 50"
+                                    Text="Введіть дату останнього СР-2:"
+                                    FontSize="20"/>
+                        <DatePicker Grid.Row="2" Grid.Column="0"
+                                    Name="NewTrolleybusLastSr2DatePicker"
+                                    Width="200"
+                                    Margin="50, 50"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 22"
+                                   Text="Введіть загальний пробіг:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="3" Grid.Column="0"
+                                 Name="NewTrolleybusMileageGeneralTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 0"
+                                   Text="* - обов'язково для введення"
+                                   FontSize="18"
+                                   TextWrapping="Wrap"
+                                   Foreground="Red"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 50"
+                                   Text="При заповненні пробігів заповнювати всі поля! 
+                                    (інакше зміни не будуть збережені)"
+                                   FontSize="18"
+                                   Width="400"
+                                   TextWrapping="Wrap"
+                                   Foreground="Red"/>
+
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Інфо та редагування" FontSize="18">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Grid.ColumnSpan="1" x:Name="EditTrolleybusInfoGrid">
+                        <Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0"
+                                   Text="Обрати тролейбус для редагування [бортовий номер]:"
+                                   FontSize="20"
+                                   Margin="22, 20"
+                                   VerticalAlignment="Top"
+                                   HorizontalAlignment="Left"
+                                   Width="400"
+                                   TextWrapping="Wrap"/>
+                        <ComboBox Grid.Row ="0"
+                                  Name="EditTrolleybusChooseTrolleybusCombobox"
+                                  HorizontalAlignment="Right" 
+                                  VerticalAlignment="Top" 
+                                  Width="200"
+                                  FontSize="20"
+                                  Margin="20"
+                                  ItemsSource="{Binding TrolleybusNumbers}"
+                                  Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  SelectedItem="{Binding SelectedTrolleybus, Mode=TwoWay}"
+                                  IsTextSearchEnabled="False"
+                                  IsEditable="True"/>
+                        <Button Grid.Row="0"
+                                Name="EditTrolleybusChooseTrolleybusOkButton"
+                                Width="100"
+                                Height="35"
+                                Content="ОК"
+                                FontSize="18"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="20, 0"
+                                Click="EditTrolleybusChooseTrolleybusOkButton_Click"/>
+                        <TextBox Grid.Row="1" Grid.RowSpan="3"
+                                 Name="EditTrolleybusInfoTextbox"
+                                 Text="ІНФО"
+                                 VerticalAlignment="Stretch"
+                                 HorizontalAlignment="Stretch"
+                                 FontSize="17"
+                                 Margin="22, 20"
+                                 TextWrapping="Wrap"
+                                 Visibility="Hidden"
+                                 IsReadOnly="True"
+                                 IsReadOnlyCaretVisible="False"
+                                 FocusVisualStyle="{x:Null}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 BorderBrush="Transparent"/>
+                        <Button Grid.Row="3"
+                                Name="EditTrolleybusAllowEditingButton"
+                                Width="200"
+                                Height="35"
+                                Content="Редагувати"
+                                FontSize="18"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Margin="20, 20"
+                                Click="EditTrolleybusAllowEditingButton_Click"
+                                Visibility="Hidden"/>
+                        <Button Grid.Row="4"
+                                Name="EditTrolleybusDeleteButton"
+                                Width="200"
+                                Height="35"
+                                Content="Видалити"
+                                FontSize="18"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,10,20,0"
+                                Click="EditTrolleybusDeleteButton_Click"
+                                Visibility="Hidden"/>
+                    </Grid>
+                    <GridSplitter x:Name="EditSplitter"
+                                  Height="800"
+                                  Width="2"
+                                  Background="Black"
+                                  Visibility="Hidden"></GridSplitter>
+                    <Grid Grid.Column="2" Name="EditingGrid" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                            <RowDefinition></RowDefinition>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20,22"
+                                   Text="Введіть бортовий номер [4 цифри]:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="0"
+                                 Name="EditTrolleybusTailNumberTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top" 
+                                 Width="200" 
+                                 MaxLength="4"
+                                 FontSize="20"
+                                 PreviewTextInput="NewTrolleybusTailNumberTextbox_PreviewTextInput"/>
+                        <TextBlock Grid.Row="1" 
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 10"
+                                   Text="Введіть інвентарний номер:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="1" 
+                                 Name="EditTrolleybusInventoryNumberTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 10" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top" 
+                                 Width="300" 
+                                 FontSize="20"
+                                 PreviewTextInput="NewTrolleybusInventoryNumberTextbox_PreviewTextInput"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 10"
+                                   FontSize="20"
+                                   Text="Оберіть тип тролейбуса:"/>
+                        <ComboBox Grid.Row="2" x:Name="EditTrolleybusTypeComboBox"
+                                  ItemsSource="{Binding TrolleybusTypeNames}"
+                                  SelectedItem="{Binding SelectedTrolleybusType.typeName, Mode=TwoWay}"
+                                  IsTextSearchEnabled="False"
+                                  Width="200"
+                                  FontSize="18"
+                                  Margin="50, 10"
+                                  VerticalAlignment="Top"
+                                  HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="3" 
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 10"
+                                   Text="Введіть дату введення в експлуатацію:"
+                                   FontSize="20"/>
+                        <DatePicker Grid.Row="3" 
+                                    Name="EditTrolleybusStartDatePicker"
+                                    Width="200"
+                                    Margin="50, 10"
+                                    VerticalAlignment="Top"
+                                    HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="4"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top" 
+                                    Margin="20, 10"
+                                    Text="Введіть пробіг за місяць:"
+                                    FontSize="20"/>
+                        <TextBox Grid.Row="4"
+                                 Name="EditTrolleybusMileagePerMonthTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 10" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <TextBlock Grid.Row="4"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Bottom" 
+                                 Margin="20, 10"
+                                 Text="Пройдено ТО-2:"
+                                 FontSize="20"/>
+                        <CheckBox  Grid.Row="4"
+                                  x:Name="To2PassedCheckBox"
+                                  Margin="50, 10"
+                                   HorizontalAlignment="Right"
+                                  VerticalAlignment="Bottom">
+                            <CheckBox.LayoutTransform>
+                                <ScaleTransform ScaleX="2" ScaleY="2"/>
+                            </CheckBox.LayoutTransform>
+                        </CheckBox>
+                        <TextBlock Grid.Row="5" 
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top" 
+                                    Margin="20, 10"
+                                    Text="Введіть пробіг між ТО-2:"
+                                    FontSize="20"/>
+                        <TextBox Grid.Row="5" 
+                                 Name="EditTrolleybusMileagePerTo2Textbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 10" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <TextBlock Grid.Row="5" 
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom" 
+                                    Margin="20, 10"
+                                    Text="Введіть дату останнього ТО-2:"
+                                    FontSize="20"/>
+                        <DatePicker Grid.Row="5"
+                                    Name="EditTrolleybusLastTo2DatePicker"
+                                    Width="200"
+                                    Margin="50, 10"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="6" 
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 10"
+                                   Text="Введіть пробіг між СР-2:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="6"
+                                 Name="EditTrolleybusMileagePerSr2Textbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 10" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <TextBlock Grid.Row="6"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Bottom" 
+                                    Margin="20, 10"
+                                    Text="Введіть дату останнього СР-2:"
+                                    FontSize="20"/>
+                        <DatePicker Grid.Row="6" 
+                                    Name="EditTrolleybusLastSr2DatePicker"
+                                    Width="200"
+                                    Margin="50, 10"
+                                    VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Row="7"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Top" 
+                                   Margin="20, 10"
+                                   Text="Введіть загальний пробіг:"
+                                   FontSize="20"/>
+                        <TextBox Grid.Row="7"
+                                 Name="EditTrolleybusMileageGeneralTextbox"
+                                 HorizontalAlignment="Right" 
+                                 Margin="50, 20" 
+                                 TextWrapping="Wrap"                    
+                                 VerticalAlignment="Top"
+                                 Width="250"
+                                 FontSize="20"/>
+                        <Button Grid.Row="8"
+                                Name="EditTrolleybusSaveButton"
+                                Width="150"
+                                Height="35"
+                                Content="Зберегти"
+                                FontSize="18"
+                                Padding="0"
+                                Margin="200, 0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Click="EditTrolleybusSaveButton_Click"/>                        
+                        <Button Grid.Row="8"
+                                Name="EditTrolleybusExitButton"
+                                Width="150"
+                                Height="35"
+                                Content="Вийти"
+                                FontSize="18"
+                                Padding="0"
+                                Margin="200, 0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Click="EditTrolleybusExitButton_Click"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Типи тролейбусів" FontSize="18">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition></ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                        <RowDefinition></RowDefinition>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Column="0" Grid.Row="0"
+                               Width="300"
+                               TextWrapping="Wrap"
+                               FontSize="22"
+                               Text="Введіть назву для нового типу:"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
+                               Margin="50, 20"/>
+                    <TextBox Grid.Column="0" Grid.Row="0"
+                             x:Name="NewTypeTextbox" 
+                             Width="300"
+                             FontSize="18"
+                             Height="50"
+                             VerticalContentAlignment="Center"
+                             VerticalAlignment="Center"
+                             HorizontalAlignment="Right"
+                             Margin="50, 20"/>
+                    <Button Grid.Column="0" Grid.Row="0"
+                            Name="TypeAddButton"
+                            Content="Додати тип" 
+                            Width="150"
+                            Height="50"
+                            VerticalAlignment="Bottom"
+                            HorizontalAlignment="Right"
+                            Margin="50, 10"
+                            Click="TypeAddButton_Click"/>
+                    <!--<TextBlock Grid.Column="0" Grid.Row="1"
+                               Width="300"
+                               TextWrapping="Wrap"
+                               FontSize="22"
+                               Text="Оберіть тип для видалення:"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
+                               Margin="50, 20"/>
+                    <ComboBox Grid.Column="0" Grid.Row="1"
+                              x:Name="TypeComboBox"
+                              ItemsSource="{Binding TrolleybusTypes}"
+                              DisplayMemberPath="typeName"
+                              SelectedValuePath="id"
+                              SelectedItem="{Binding SelectedTrolleybusType}"
+                              Text="{Binding SearchType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsTextSearchEnabled="False"
+                              IsEditable="True"
+                              Width="200"
+                              FontSize="18"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Center" 
+                              Margin="50, 20"/>
+                    <Button Grid.Column="0" Grid.Row="1"
+                            Name="TypeDeleteButton"
+                            Content="Видалити тип" 
+                            Width="150"
+                            Height="50"
+                            VerticalAlignment="Bottom"
+                            HorizontalAlignment="Right"
+                            Margin="50, 10"
+                            Click="TypeDeleteButton_Click"/>-->
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+
+    </Grid>
+</Window>
