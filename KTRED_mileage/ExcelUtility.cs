@@ -115,7 +115,11 @@ public class ExcelUtility
 
     private static void CreateNewGeneralMileageExcel(ObservableCollection<Trolleybus> trolleybuses, string filePath, XLWorkbook workbook)
     {
-        var worksheet = workbook.Worksheets.Add($"{DateTime.Now.Year.ToString()}");
+        IXLWorksheet worksheet = workbook.Worksheets.FirstOrDefault(ws => ws.Name == $"{DateTime.Now.Year.ToString()}")!;
+        if (worksheet == null)
+        {
+            worksheet = workbook.Worksheets.Add($"{DateTime.Now.Year.ToString()}");
+        }
         worksheet.Cell(1, 1).Value = "Інформація";
         worksheet.Range("A1:G1").Merge();
         worksheet.Cell(2, 1).Value = "№ з/п";
@@ -185,14 +189,6 @@ public class ExcelUtility
             using (var workbook = new XLWorkbook(filePath))
             {
                 IXLWorksheet worksheet = workbook.Worksheets.FirstOrDefault(ws => ws.Name == currentYear)!;
-                int _row = 3;
-                int _index = 1;
-                var existingDates = new Dictionary<int, DateTime>();
-                int lastColumn = worksheet.LastColumnUsed()!.ColumnNumber();
-                int insertPosition = lastColumn + 1;
-                bool update = false;
-                DateTime newMonth = new DateTime(int.Parse(currentYear), int.Parse(currentMonth), 1);
-
                 if (worksheet == null)
                 {
                     CreateNewGeneralMileageExcel(trolleybuses, filePath, workbook);
@@ -205,6 +201,14 @@ public class ExcelUtility
                     );
                     return;
                 }
+                int _row = 3;
+                int _index = 1;
+                var existingDates = new Dictionary<int, DateTime>();
+                int lastColumn = worksheet.LastColumnUsed()!.ColumnNumber();
+                int insertPosition = lastColumn + 1;
+                bool update = false;
+                DateTime newMonth = new DateTime(int.Parse(currentYear), int.Parse(currentMonth), 1);
+
                 for (int row = worksheet.LastRowUsed()!.RowNumber(); row >= 3; row--)
                 {
                     if (!trolleybuses.Any(tr => tr.tailNumber == worksheet.Cell(row, 3).GetValue<int>()))
