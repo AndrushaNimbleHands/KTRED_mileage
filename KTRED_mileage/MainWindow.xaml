@@ -11,241 +11,528 @@
         <local:MainViewModel/>
     </Window.DataContext>
     <Window.Resources>
-        <local:IndexConverter x:Key="IndexConverter"/>
-        <local:MileageToBackgroundConverter x:Key="MileageToBackgroundConverter" />
+            <local:IndexConverter x:Key="IndexConverter"/>
+            <local:MileageToBackgroundConverter
+            x:Key="MileageToBackgroundConverter"/>
+        
+        <SolidColorBrush x:Key="BgMain" Color="#F5F7FA"/>
+        <SolidColorBrush x:Key="BgCard" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="TextMain" Color="#1F2933"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#6B7280"/>
+        <SolidColorBrush x:Key="Accent" Color="#2563EB"/>
+        <SolidColorBrush x:Key="AccentHover" Color="#1E40AF"/>
+        <SolidColorBrush x:Key="BorderSoft" Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="BorderStrong" Color="#CBD5E1"/>
+        <SolidColorBrush x:Key="SecondaryHoverBg" Color="#EFF6FF"/>
+        <SolidColorBrush x:Key="SecondaryHoverBorder" Color="#93C5FD"/>
+        <SolidColorBrush x:Key="SecondaryPressedBg" Color="#DBEAFE"/>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource BgCard}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style x:Key="IconPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="10">
+                            <ContentPresenter
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root"
+                                Property="Background"
+                                Value="{StaticResource AccentHover}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root"
+                                Property="Opacity"
+                                Value="0.85"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root"
+                                Property="Opacity"
+                                Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="8">
+                            <ContentPresenter
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root"
+                                Property="Background"
+                                Value="{StaticResource AccentHover}"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root"
+                                Property="Opacity"
+                                Value="0.85"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root"
+                                Property="Opacity"
+                                Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource BgCard}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="8">
+                            <ContentPresenter
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root"
+                                Property="Background"
+                                Value="{StaticResource SecondaryHoverBg}"/>
+                                <Setter TargetName="Root"
+                                Property="BorderBrush"
+                                Value="{StaticResource SecondaryHoverBorder}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root"
+                                Property="Background"
+                                Value="{StaticResource SecondaryPressedBg}"/>
+                                <Setter TargetName="Root"
+                                Property="BorderBrush"
+                                Value="{StaticResource Accent}"/>
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,6"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+            <Setter Property="Background" Value="{StaticResource BgCard}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border
+                    x:Name="Border"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="8"/>
+                            <ContentPresenter
+                    Margin="12,0,36,0"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Left"
+                    Content="{TemplateBinding SelectionBoxItem}"
+                    ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                    ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                            <ToggleButton
+                    IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                    Focusable="False"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    HorizontalAlignment="Right"
+                    Width="32"
+                    Cursor="Hand">
+                                <TextBlock
+                        FontFamily="Segoe MDL2 Assets"
+                        FontSize="12"
+                        Foreground="{StaticResource TextSecondary}"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Text="&#xE70D;"/>
+                            </ToggleButton>
+                            <Popup
+                    IsOpen="{TemplateBinding IsDropDownOpen}"
+                    Placement="Bottom"
+                    AllowsTransparency="True"
+                    Focusable="False"
+                    PopupAnimation="Fade">
+                                <Border
+                        Margin="0,6,0,0"
+                        Background="{StaticResource BgCard}"
+                        BorderBrush="{StaticResource BorderSoft}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ComboBox}}">
+                                    <ScrollViewer>
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="AlternationCount" Value="0"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="White"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#E5E7EB"/>
+            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+            <Setter Property="AlternationCount" Value="100000"/>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="Padding" Value="6"/>
+        </Style>
+        <Style TargetType="Window">
+            <Setter Property="Background" Value="{StaticResource BgMain}"/>
+        </Style>
+        <Style x:Key="TitleText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
     </Window.Resources>
+
     <Grid d:IsHidden="False">
         <TabControl SelectionChanged="TabControl_SelectionChanged">
             <TabItem Header="Пробіг загальний" FontSize="18">
-                <Grid Background="#FFE5E5E5">
+
+                <Grid Margin="16">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="299*"></ColumnDefinition>
-                        <ColumnDefinition Width="90*"></ColumnDefinition>
-                        <ColumnDefinition Width="209*"/>
-                        <ColumnDefinition Width="299*"></ColumnDefinition>
-                        <ColumnDefinition Width="299*"></ColumnDefinition>
-                        <ColumnDefinition Width="299*"></ColumnDefinition>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Grid Grid.Column="0" Name="GeneralMileageButtonsGrid" Grid.ColumnSpan="2" Margin="0,0,90,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                        </Grid.RowDefinitions>
-                        <Button Grid.Row="0" Name="GeneralMileageButton"
-                                Width="200"
-                                FontSize="18"
-                                Height="50"
-                                Content="Загальний пробіг"
-                                Click="GeneralMileageButton_Click">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    Вивести останній зафіксований пробіг
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
-                        <Button Grid.Row="1" Name="GeneralMileageImportButton"
-                                Width="200"
-                                FontSize="18"
-                                Height="50"
-                                Content="Імпортувати пробіги"
-                                Click="GeneralMileageImportButton_Click">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    Додати пробіги за місяць з Excel-файлу
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
-                        <Button Grid.Row="2" Name="GeneralMileageExportButton"
-                                Width="200"
-                                FontSize="18"
-                                Height="50"
-                                Content="Експортувати пробіги"
-                                Click="GeneralMileageExportButton_Click">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    Експортувати останні пробіги з бази даних у Excel-файл
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
-                        <Button Grid.Row="3" Name="GeneralMileageDisplayButton"
-                                Width="200"
-                                FontSize="18"
-                                Height="50"
-                                Content="Вивести на екран"
-                                Click="GeneralMileageDisplayButton_Click">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    Вивести на екран пробіги станом на обрану дату (вказати дату)
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
-                        <ComboBox Grid.Row="4" x:Name="DisplayMonthComboBox" Width="80" 
-                                   Margin="50, 0, 0, 0" 
-                                   SelectionChanged="DisplayMonthComboBox_SelectionChanged"
-                                   VerticalAlignment="Top"
-                                   HorizontalAlignment="Left"
-                                   BorderBrush="Black"
-                                   BorderThickness="2"
-                                  MaxDropDownHeight="150">
-                            <ComboBoxItem Content="01" Tag="01"/>
-                            <ComboBoxItem Content="02" Tag="02"/>
-                            <ComboBoxItem Content="03" Tag="03"/>
-                            <ComboBoxItem Content="04" Tag="04"/>
-                            <ComboBoxItem Content="05" Tag="05"/>
-                            <ComboBoxItem Content="06" Tag="06"/>
-                            <ComboBoxItem Content="07" Tag="07"/>
-                            <ComboBoxItem Content="08" Tag="08"/>
-                            <ComboBoxItem Content="09" Tag="09"/>
-                            <ComboBoxItem Content="10" Tag="10"/>
-                            <ComboBoxItem Content="11" Tag="11"/>
-                            <ComboBoxItem Content="12" Tag="12"/>
-                        </ComboBox>
-                        <ComboBox Grid.Row="4" x:Name="DisplayYearComboBox" Width="100" 
-                                   SelectionChanged="DisplayYearComboBox_SelectionChanged"
-                                   Margin="0, 0, 50, 0" 
-                                   VerticalAlignment="Top"
-                                   HorizontalAlignment="Right"
-                                   BorderBrush="Black"
-                                   BorderThickness="2"
-                                  MaxDropDownHeight="150"/>
-                        <Button Grid.Row="5" Name="GeneralMileageAddToFileButton"
-                                Width="200"
-                                FontSize="18"
-                                Height="50"
-                                Content="Додати у файл"
-                                Click="GeneralMileageAddToFileButton_Click">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    Додати у Excel-файл останні пробіги з бази даних (вказати дату)
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
-                        <ComboBox Grid.Row="6" x:Name="AddToFileMonthComboBox" Width="80" 
-                                  Margin="50, 0, 0, 0" 
-                                  SelectionChanged="AddToFileMonthComboBox_SelectionChanged"
-                                  VerticalAlignment="Top"
-                                  HorizontalAlignment="Left"
-                                  BorderBrush="Black"
-                                  BorderThickness="2"
-                                  MaxDropDownHeight="150">
-                            <ComboBoxItem Content="01" Tag="01"/>
-                            <ComboBoxItem Content="02" Tag="02"/>
-                            <ComboBoxItem Content="03" Tag="03"/>
-                            <ComboBoxItem Content="04" Tag="04"/>
-                            <ComboBoxItem Content="05" Tag="05"/>
-                            <ComboBoxItem Content="06" Tag="06"/>
-                            <ComboBoxItem Content="07" Tag="07"/>
-                            <ComboBoxItem Content="08" Tag="08"/>
-                            <ComboBoxItem Content="09" Tag="09"/>
-                            <ComboBoxItem Content="10" Tag="10"/>
-                            <ComboBoxItem Content="11" Tag="11"/>
-                            <ComboBoxItem Content="12" Tag="12"/>
-                        </ComboBox>
-                        <ComboBox Grid.Row="6" x:Name="AddToFileYearComboBox" Width="100" 
-                                  SelectionChanged="AddToFileYearComboBox_SelectionChanged"
-                                  Margin="0, 0, 50, 0" 
-                                  VerticalAlignment="Top"
-                                  HorizontalAlignment="Right"
-                                  BorderBrush="Black"
-                                  BorderThickness="2"
-                                  MaxDropDownHeight="150"/>
-                    </Grid>
-                    <Grid Grid.Column="1" Grid.ColumnSpan="5" Name="GeneralMileageDataGrid" Margin="10,10,10,10">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="50"></RowDefinition>
-                            <RowDefinition Height="*"></RowDefinition>
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" 
-                                   Text="Пробіг тролейбусів"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Center"
-                                   FontSize="20"/>
-                        
-                        <DataGrid Grid.Row="1" 
-                                  ItemsSource="{Binding Trolleybuses}" 
-                                  AutoGenerateColumns="False" 
-                                  CanUserAddRows="False" 
-                                  IsReadOnly="True"
-                                  HeadersVisibility="Column"
-                                  AlternationCount="1000"
-                                  EnableRowVirtualization="False">
-                            <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
-                                                                Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
-                                                       HorizontalAlignment="Center"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="*" />
-                                <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
-                                <DataGridTextColumn Header="Пробіг за місяць" Binding="{Binding monthMileage, StringFormat={}{0:0.0}}" Width="150"/>
-                                <DataGridTextColumn Header="Пробіг між ТО2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="150"/>
-                                <DataGridTextColumn Header="Пробіг між СР2" Binding="{Binding sr2Mileage, StringFormat={}{0:0.0}}" Width="200"/>
-                                <DataGridTextColumn Header="Пробіг загальний" Binding="{Binding generalMileage, StringFormat={}{0:0.0}}" Width="200"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Grid>
-                    <Grid Grid.Column="1" Grid.ColumnSpan="5" Name="GeneralMileageDisplayOnScreenGrid" 
-                          Margin="10,10,10,10" Visibility="Collapsed">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="50"></RowDefinition>
-                            <RowDefinition Height="*"></RowDefinition>
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" 
-                                    Text="Пробіг тролейбусів станом на "
+                    <Border Grid.Column="0"
+                Style="{StaticResource Card}"
+                Margin="0,0,16,0">
+                        <StackPanel>
+                            <Button Name="GeneralMileageButton"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="44"
+                        Margin="0,0,0,8"
+                        Content="Загальний пробіг"
+                        Click="GeneralMileageButton_Click"/>
+
+                            <Button Name="GeneralMileageImportButton"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="44"
+                        Margin="0,0,0,8"
+                        Click="GeneralMileageImportButton_Click">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition Width="150"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        FontFamily="Segoe MDL2 Assets"
+                                        FontSize="16"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Center"
+                                        Text="&#xE896;"
+                                        Margin="0,0,5,0"/>
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Center" 
+                                        Text="Імпортувати пробіги"/>
+                                </Grid>
+                            </Button>
+
+                            <Button Name="GeneralMileageExportButton"
+                        Style="{StaticResource SecondaryButton}"
+                        Height="44"
+                        Margin="0,0,0,8"
+                        Click="GeneralMileageExportButton_Click">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="30"/>
+                                        <ColumnDefinition Width="150"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        FontFamily="Segoe MDL2 Assets"
+                                        FontSize="16"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Center"
+                                        Text="&#xE898;"
+                                        Margin="0,0,5,0"/>
+
+                                    <TextBlock
+                                    Grid.Column="1"
                                     VerticalAlignment="Center"
                                     HorizontalAlignment="Center"
-                                    FontSize="20"
+                                    Text="Експортувати пробіги"/>
+                                </Grid>
+                            </Button>
+
+                            <Button Name="GeneralMileageDisplayButton"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="44"
+                        Margin="0,0,0,12"
+                        Content="Вивести на екран"
+                        Click="GeneralMileageDisplayButton_Click"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                <ComboBox x:Name="DisplayMonthComboBox"
+                              Width="70"
+                              Margin="0,0,8,0"
+                              SelectionChanged="DisplayMonthComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="01" Tag="01"/>
+                                    <ComboBoxItem Content="02" Tag="02"/>
+                                    <ComboBoxItem Content="03" Tag="03"/>
+                                    <ComboBoxItem Content="04" Tag="04"/>
+                                    <ComboBoxItem Content="05" Tag="05"/>
+                                    <ComboBoxItem Content="06" Tag="06"/>
+                                    <ComboBoxItem Content="07" Tag="07"/>
+                                    <ComboBoxItem Content="08" Tag="08"/>
+                                    <ComboBoxItem Content="09" Tag="09"/>
+                                    <ComboBoxItem Content="10" Tag="10"/>
+                                    <ComboBoxItem Content="11" Tag="11"/>
+                                    <ComboBoxItem Content="12" Tag="12"/>
+                                </ComboBox>
+
+                                <ComboBox x:Name="DisplayYearComboBox"
+                              Width="90"
+                              SelectionChanged="DisplayYearComboBox_SelectionChanged"/>
+                            </StackPanel>
+
+                            <Button Name="GeneralMileageAddToFileButton"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="44"
+                        Margin="0,0,0,12"
+                        Content="Додати у файл"
+                        Click="GeneralMileageAddToFileButton_Click"/>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <ComboBox x:Name="AddToFileMonthComboBox"
+                              Width="70"
+                              Margin="0,0,8,0"
+                              SelectionChanged="AddToFileMonthComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="01" Tag="01"/>
+                                    <ComboBoxItem Content="02" Tag="02"/>
+                                    <ComboBoxItem Content="03" Tag="03"/>
+                                    <ComboBoxItem Content="04" Tag="04"/>
+                                    <ComboBoxItem Content="05" Tag="05"/>
+                                    <ComboBoxItem Content="06" Tag="06"/>
+                                    <ComboBoxItem Content="07" Tag="07"/>
+                                    <ComboBoxItem Content="08" Tag="08"/>
+                                    <ComboBoxItem Content="09" Tag="09"/>
+                                    <ComboBoxItem Content="10" Tag="10"/>
+                                    <ComboBoxItem Content="11" Tag="11"/>
+                                    <ComboBoxItem Content="12" Tag="12"/>
+                                </ComboBox>
+
+                                <ComboBox x:Name="AddToFileYearComboBox"
+                              Width="90"
+                              SelectionChanged="AddToFileYearComboBox_SelectionChanged"/>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </Border>
+                    <Grid Grid.Column="1">
+                        <Border Style="{StaticResource Card}"
+                    Name="GeneralMileageDataGrid">
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="200"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Text="Пробіг тролейбусів"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Left"
+                                        FontSize="20"
+                                        FontWeight="SemiBold"/>
+
+                                    <Button
+                                        x:Name="ReloadButton"
+                                        Grid.Column="1"
+                                        Width="40"
+                                        Height="40"
+                                        Margin="8,5,5,5"
+                                        Style="{StaticResource IconPrimaryButton}"
+                                        Click="ReloadButton_Click"
+                                        ToolTip="Оновити список"
+                                        FontFamily="Segoe MDL2 Assets"
+                                        FontSize="15"
+                                        Content="&#xE72C;"/>
+                                </Grid>
+
+                                <DataGrid Grid.Row="1" x:Name="GeneralMileageDataGridContent"
+                                ItemsSource="{Binding Trolleybuses}"
+                                AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                IsReadOnly="True"
+                                EnableRowVirtualization="True"
+                                RowHeaderWidth="60"
+                                LoadingRow="GeneralMileageDataGrid_LoadingRow">
+
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="№ з/п" Width="80" IsReadOnly="True">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock HorizontalAlignment="Center"
+                               Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
+                                              Path=Header}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="80"/>
+                                        <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="160"/>
+                                        <DataGridTextColumn Header="За місяць" Binding="{Binding monthMileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                        <DataGridTextColumn Header="Між ТО-2" Binding="{Binding to2Mileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                        <DataGridTextColumn Header="Між СР-2" Binding="{Binding sr2Mileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                        <DataGridTextColumn Header="Загальний" Binding="{Binding generalMileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}"
+                    Name="GeneralMileageDisplayOnScreenGrid"
+                    Visibility="Collapsed">
+
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0">
+                                    <TextBlock Style="{StaticResource TitleText}"
+                                   Text="Пробіг тролейбусів станом на "
                                    Name="GeneralMileageDisplayTextBlock"/>
-                        <Button Grid.Row="0"
-                                Name="GeneralMileageImportSaveButton"
+
+                                    <Button Name="GeneralMileageImportSaveButton"
+                                Style="{StaticResource PrimaryButton}"
                                 Content="Зберегти"
                                 Width="120"
                                 Height="40"
                                 HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Margin="50, 0"
-                                Click="GeneralMileageImportSaveButton_Click"
-                                Visibility="Collapsed"></Button>
-                        <DataGrid Grid.Row="1" 
-                                   ItemsSource="{Binding TrolleybusCollection}" 
-                                   AutoGenerateColumns="False" 
-                                   CanUserAddRows="False" 
-                                   IsReadOnly="True"
-                                   HeadersVisibility="Column"
-                                   AlternationCount="1000"
-                                   x:Name="DisplayOnScreenDatagrid"
-                                   EnableRowVirtualization="False">
-                            <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
-                                     Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
-                            HorizontalAlignment="Center"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="*" />
-                                <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
-                                <DataGridTextColumn Header="Пробіг за місяць" Binding="{Binding monthMileage, StringFormat={}{0:0.0}}" Width="150"/>
-                                <DataGridTextColumn Header="Пробіг між ТО2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="150"/>
-                                <DataGridTextColumn Header="Пробіг між СР2" Binding="{Binding sr2Mileage, StringFormat={}{0:0.0}}" Width="200"/>
-                                <DataGridTextColumn Header="Пробіг загальний" Binding="{Binding generalMileage, StringFormat={}{0:0.0}}" Width="200"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
+                                Visibility="Collapsed"
+                                Click="GeneralMileageImportSaveButton_Click"/>
+                                </Grid>
+
+                                <DataGrid Grid.Row="1"
+                                x:Name="DisplayOnScreenDatagrid"
+                                ItemsSource="{Binding Trolleybuses}"
+                                AutoGenerateColumns="False"
+                                CanUserAddRows="False"
+                                IsReadOnly="True"
+                                EnableRowVirtualization="True"
+                                RowHeaderWidth="60"
+                                LoadingRow="GeneralMileageDataGrid_LoadingRow">
+
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="№ з/п" Width="80">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock HorizontalAlignment="Center"
+                                                   Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
+                                                   Path=(ItemsControl.AlternationIndex),
+                                                   Converter={StaticResource IndexConverter}}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="80"/>
+                                        <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="160"/>
+                                        <DataGridTextColumn Header="За місяць" Binding="{Binding monthMileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                        <DataGridTextColumn Header="Між ТО-2" Binding="{Binding to2Mileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                        <DataGridTextColumn Header="Між СР-2" Binding="{Binding sr2Mileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                        <DataGridTextColumn Header="Загальний" Binding="{Binding generalMileage,StringFormat={}{0:0.0}}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </Border>
+
                     </Grid>
                 </Grid>
             </TabItem>
+
             <TabItem Header="Додати пробіг" FontSize="18">
                 <Grid Background="#FFE5E5E5">
                     <Grid.ColumnDefinitions>
@@ -380,6 +667,7 @@
 
                     </Grid>
                 </Grid>
+
             </TabItem>
             <TabItem Header="Розрахунок ТО2" FontSize="18" x:Name="To2CalculateTab">
                 <Grid Background="#FFE5E5E5">

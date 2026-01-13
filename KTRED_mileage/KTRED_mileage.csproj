@@ -39,4 +39,13 @@
 		</None>
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Page Update="Resourсes\styles\colors.xaml">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Page>
+	  <Page Update="Resourсes\styles\layout.xaml">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Page>
+	</ItemGroup>
+
 </Project>

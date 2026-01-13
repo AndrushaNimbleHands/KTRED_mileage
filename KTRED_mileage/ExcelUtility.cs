@@ -393,13 +393,24 @@ public class ExcelUtility
         {
             using (var workbook = new XLWorkbook(filePath))
             {
-                string currentYear = DateTime.Now.Year.ToString();
-                var worksheet = workbook.Worksheets.FirstOrDefault(ws => ws.Name == currentYear);
+                var parts = selectedPeriod.Split('.');
+                if (parts.Length != 2 || parts[1].Length != 4 || !int.TryParse(parts[1], out int yearFromPeriod))
+                {
+                    MessageBox.Show(
+                        $"Некоректний формат періоду: '{selectedPeriod}'. Очікується 'MM.yyyy'.",
+                        "Помилка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    return;
+                }
+
+                string sheetYear = yearFromPeriod.ToString();
+                var worksheet = workbook.Worksheets.FirstOrDefault(ws => ws.Name == sheetYear);
 
                 if (worksheet == null)
                 {
                     MessageBox.Show(
-                        $"Аркуш '{currentYear}' не знайдено у файлі.\n" +
+                        $"Аркуш '{sheetYear}' не знайдено у файлі.\n" +
                         $"Оновіть файл, натиснувши на кнопку \"Додати у файл\", а потім повторіть спробу.", 
                         "Аркуш не знайдено!", 
                         MessageBoxButton.OK, 
@@ -407,9 +418,28 @@ public class ExcelUtility
                     return;
                 }
 
-                var headerCell = worksheet.FirstRowUsed()?
-                                          .CellsUsed()
-                                          .FirstOrDefault(c => c.GetString() == selectedPeriod);
+                IXLCell? headerCell = null;
+                foreach (var range in worksheet.MergedRanges)
+                {
+                    var cell = range.FirstCell();
+
+                    if (cell.DataType == XLDataType.DateTime)
+                    {
+                        var date = cell.GetDateTime();
+
+                        if ($"{date:MM.yyyy}" == selectedPeriod)
+                        {
+                            headerCell = cell;
+                            break;
+                        }
+                    }
+                    else if (cell.GetString().Trim() == selectedPeriod)
+                    {
+                        headerCell = cell;
+                        break;
+                    }
+                }
+
 
                 if (headerCell == null)
                 {
@@ -423,13 +453,9 @@ public class ExcelUtility
                 }
 
                 int startColumn = headerCell.Address.ColumnNumber;
-
-                // 🗑 Очищаємо попередні дані
                 trolleybusCollection.Clear();
-
-                // 📥 Зчитуємо всі рядки з обраного стовпця
                 int lastRow = worksheet.LastRowUsed()!.RowNumber();
-                for (int row = 3; row <= lastRow; row++) // Починаємо з третього рядка
+                for (int row = 3; row <= lastRow; row++) 
                 {
                     var trolleybus = new TrolleybusData
                     {

@@ -583,15 +583,24 @@ namespace KTRED_mileage
 
         private void GeneralMileageDisplayButton_Click(object sender, RoutedEventArgs e)
         {
-            GeneralMileageDataGrid.Visibility = Visibility.Collapsed;
-            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Visible;
+            
             if (DisplayMonthComboBox.SelectedItem != null && DisplayYearComboBox.SelectedItem != null)
             {
                 string selectedMonth = ((ComboBoxItem)DisplayMonthComboBox.SelectedItem).Tag.ToString()!;
                 string selectedYear = DisplayYearComboBox.SelectedItem.ToString()!;
                 string selectedPeriod = $"{selectedMonth}.{selectedYear}";
-                GeneralMileageDisplayTextBlock.Text = $"Пробіги за {selectedPeriod}";
                 ExcelUtility.DisplayOnScreenFromExcel(TrolleybusCollection, ExcelExportAddingFileName, selectedPeriod);
+                if(TrolleybusCollection.Count > 0)
+                {
+                    GeneralMileageDataGrid.Visibility = Visibility.Collapsed;
+                    GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Visible;
+                    GeneralMileageDisplayTextBlock.Text = $"Пробіги за {selectedPeriod}";
+                }
+                
+                if (GeneralMileageDataGridContent.Items.Count > 0)
+                {
+                    GeneralMileageDataGridContent.ScrollIntoView(GeneralMileageDataGridContent.Items[0]);
+                }
             }
             else
             {
@@ -634,7 +643,26 @@ namespace KTRED_mileage
             GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
             GeneralMileageDataGrid.Visibility = Visibility.Visible;
         }
-        
+
+        private async void ReloadButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainViewModel viewModel)
+            {
+                await viewModel.LoadTrolleybusesAsync();
+            }
+            GeneralMileageDataGridContent.UpdateLayout();
+
+            if (GeneralMileageDataGridContent.Items.Count > 0)
+            {
+                GeneralMileageDataGridContent.ScrollIntoView(GeneralMileageDataGridContent.Items[0]);
+            }
+        }
+        private void GeneralMileageDataGrid_LoadingRow(object sender, DataGridRowEventArgs e)
+        {
+            e.Row.Header = (e.Row.GetIndex() + 1).ToString();
+
+        }
+
         private async void GeneralMileageImportButton_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog openFileDialog = new OpenFileDialog();
