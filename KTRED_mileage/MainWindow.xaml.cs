@@ -216,24 +216,41 @@ namespace KTRED_mileage
             string info = "";
             try
             {
-                var trolleybus = EditTrolleybusChooseTrolleybusCombobox.SelectedItem != null ? 
-                    FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.SelectedItem)) : 
-                    FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.Text));
-                
-                string to2 = trolleybus.nextMonthTo2 ? "Так" : "Ні";
-                info = $"Бортовий номер: {trolleybus.tailNumber}" +
-                    $"\nІнвентарний номер: {trolleybus.inventoryNumber}" +
-                    $"\nТип: {trolleybus.type}" +
-                    $"\nДата введення в експлуатацію: {trolleybus.startDate.Date.ToLocalTime():dd.MM.yyyy}" +
-                    $"\n\nПробіги" +
-                    $"\nПробіг за місяць: {trolleybus.monthMileage} км" +
-                    $"\nПробіг між ТО-2: {trolleybus.to2Mileage} км" +
-                    $"\nПробіг між СР-2: {trolleybus.sr2Mileage} км" +
-                    $"\nПробіг загальний: {trolleybus.generalMileage} км" +
-                    $"\nДата останнього ТО-2: {trolleybus.lastTo2Date.Date.ToLocalTime():dd.MM.yyyy}" +
-                    $"\nДата останнього СР-2: {trolleybus.lastSr2Date.Date.ToLocalTime():dd.MM.yyyy}" +
-                    $"\nПроходить ТО-2 в наступному місяці: {to2}" +
-                    $"\n\nДата останнього редагування: {trolleybus.lastEditDate.ToLocalTime()}";
+                var trolleybus = EditTrolleybusChooseTrolleybusCombobox.SelectedItem != null ?
+                     FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.SelectedItem)) :
+                     FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.Text));
+
+
+                //string to2 = trolleybus.nextMonthTo2 ? "Так" : "Ні";
+                //info = $"Бортовий номер: {trolleybus.tailNumber}" +
+                //    $"\nІнвентарний номер: {trolleybus.inventoryNumber}" +
+                //    $"\nТип: {trolleybus.type}" +
+                //    $"\nДата введення в експлуатацію: {trolleybus.startDate.Date.ToLocalTime():dd.MM.yyyy}" +
+                //    $"\n\nПробіги" +
+                //    $"\nПробіг за місяць: {trolleybus.monthMileage} км" +
+                //    $"\nПробіг між ТО-2: {trolleybus.to2Mileage} км" +
+                //    $"\nПробіг між СР-2: {trolleybus.sr2Mileage} км" +
+                //    $"\nПробіг загальний: {trolleybus.generalMileage} км" +
+                //    $"\nДата останнього ТО-2: {trolleybus.lastTo2Date.Date.ToLocalTime():dd.MM.yyyy}" +
+                //    $"\nДата останнього СР-2: {trolleybus.lastSr2Date.Date.ToLocalTime():dd.MM.yyyy}" +
+                //    $"\nПроходить ТО-2 в наступному місяці: {to2}" +
+                //    $"\n\nДата останнього редагування: {trolleybus.lastEditDate.ToLocalTime()}";
+                AddMileageTrolleybusInfoPanel.DataContext = new
+                {
+                    TailNumber = trolleybus.tailNumber,
+                    InventoryNumber = trolleybus.inventoryNumber,
+                    Type = trolleybus.type,
+                    StartDate = trolleybus.startDate.ToLocalTime().ToString("dd.MM.yyyy"),
+                    NextMonthTo2 = trolleybus.nextMonthTo2 ? "Так" : "Ні",
+                    MonthMileage = $"{trolleybus.monthMileage} км",
+                    To2Mileage = $"{trolleybus.to2Mileage} км",
+                    Sr2Mileage = $"{trolleybus.sr2Mileage} км",
+                    GeneralMileage = $"{trolleybus.generalMileage} км",
+                    LastEditDate = trolleybus.lastEditDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss"),
+                    LastTo2Date = trolleybus.lastTo2Date.ToLocalTime().ToString("dd.MM.yyyy"),
+                    LastSr2Date = trolleybus.lastSr2Date.ToLocalTime().ToString("dd.MM.yyyy")
+                };
+
             }
             catch (InvalidOperationException)
             {
@@ -485,17 +502,16 @@ namespace KTRED_mileage
         }
         private void AddMileageChooseTrolleybusOkButton_Click(object sender, RoutedEventArgs e)
         {
-            string info = TrolleybusInfoToString();
-            AddMileageInfoTextbox.Text = info;
-            AddMileageInfoTextbox.Visibility = Visibility.Visible;
+            TrolleybusInfoToString();
+            AddMileageTrolleybusInfoPanel.Visibility = Visibility.Visible;
             AddMileageGrid.Visibility = Visibility.Visible;
             AddMileagePerMonthTextbox.Text = string.Empty;
             CalculatedMileageInfoTextbox.Text = string.Empty;
             CalculatedMileageInfoTextbox.Visibility = Visibility.Hidden;
-            if (info == "")
-            {
-                AddMileageGrid.Visibility = Visibility.Collapsed;
-            }
+            //if (info == "")
+            //{
+            //    AddMileageGrid.Visibility = Visibility.Collapsed;
+            //}
         }
 
         private void AddMileageCalculateButton_Click(object sender, RoutedEventArgs e)
@@ -552,9 +568,8 @@ namespace KTRED_mileage
                 }
                 AddMileageGrid.Visibility = Visibility.Hidden;
                 CalculatedMileageInfoTextbox.Visibility = Visibility.Hidden;
-                string info = TrolleybusInfoToString();
-                AddMileageInfoTextbox.Text = info;
-                AddMileageInfoTextbox.Visibility = Visibility.Hidden;
+                TrolleybusInfoToString();
+                AddMileageTrolleybusInfoPanel.Visibility = Visibility.Visible;
             }
             catch (InvalidOperationException)
             {
@@ -572,7 +587,7 @@ namespace KTRED_mileage
         private void AddMileageExitButton_Click(object sender, RoutedEventArgs e)
         {
             AddMileageGrid.Visibility= Visibility.Hidden;
-            AddMileageInfoTextbox.Visibility = Visibility.Hidden;
+            AddMileageTrolleybusInfoPanel.Visibility = Visibility.Hidden;
         }
 
 
@@ -779,7 +794,13 @@ namespace KTRED_mileage
             }
         }
 
-
+        private void EditTrolleybusChooseTrolleybusCombobox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is ComboBox cb && cb.SelectedItem != null)
+            {
+                cb.Text = cb.SelectedItem.ToString();
+            }
+        }
         private void To2ChooseFileButton_Click(object sender, RoutedEventArgs e)
         {
              OpenFileDialog openFileDialog = new OpenFileDialog();
