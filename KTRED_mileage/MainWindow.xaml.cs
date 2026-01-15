@@ -517,10 +517,10 @@ namespace KTRED_mileage
                 AddMileageTrolleybusInfoPanel.DataContext = info;
                 AddMileageTrolleybusInfoPanel.Visibility = Visibility.Visible;
                 AddMileageGrid.Visibility = Visibility.Visible;
-            }
                 AddMileagePerMonthTextbox.Text = string.Empty;
                 CalculatedMileageInfoTextbox.Text = string.Empty;
                 CalculatedMileageInfoTextbox.Visibility = Visibility.Hidden;
+            }
         }
 
         private void AddMileageCalculateButton_Click(object sender, RoutedEventArgs e)

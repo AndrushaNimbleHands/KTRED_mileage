@@ -712,7 +712,7 @@ IsReadOnly="True"/>
                                     BorderThickness="0"
                                     Background="Transparent"
                                     Foreground="{StaticResource TextMain}"
-                                    FontSize="14"
+                                    FontSize="18"
                                     Margin="0,0,0,16"/>
                             <StackPanel
                                     Grid.Row="3"
