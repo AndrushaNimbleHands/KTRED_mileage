@@ -533,7 +533,8 @@ IsReadOnly="True"/>
                                     IsTextSearchEnabled="False"
                                     IsEditable="True"
                                     Width="200"
-                                    Height="40"/>
+                                    Height="40"
+                                    PreviewKeyDown="AddMileageChooseTrolleybusCombobox_PreviewKeyDown"/>
                                 <Button
                                     Grid.Column="2"
                                     Name="AddMileageChooseTrolleybusOkButton"
