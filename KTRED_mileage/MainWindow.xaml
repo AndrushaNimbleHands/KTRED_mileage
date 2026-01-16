@@ -11,214 +11,7 @@
         <local:MainViewModel/>
     </Window.DataContext>
     <Window.Resources>
-        <local:IndexConverter x:Key="IndexConverter"/>
-        <local:MileageToBackgroundConverter
-            x:Key="MileageToBackgroundConverter"/>
-        <local:IntToStringConverter x:Key="IntToStringConverter"/>
-
-
-        <SolidColorBrush x:Key="BgMain" Color="#F5F7FA"/>
-        <SolidColorBrush x:Key="BgCard" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="TextMain" Color="#1F2933"/>
-        <SolidColorBrush x:Key="TextSecondary" Color="#6B7280"/>
-        <SolidColorBrush x:Key="Accent" Color="#2563EB"/>
-        <SolidColorBrush x:Key="AccentHover" Color="#1E40AF"/>
-        <SolidColorBrush x:Key="BorderSoft" Color="#E5E7EB"/>
-        <SolidColorBrush x:Key="BorderStrong" Color="#CBD5E1"/>
-        <SolidColorBrush x:Key="SecondaryHoverBg" Color="#EFF6FF"/>
-        <SolidColorBrush x:Key="SecondaryHoverBorder" Color="#93C5FD"/>
-        <SolidColorBrush x:Key="SecondaryPressedBg" Color="#DBEAFE"/>
-
-        <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource BgCard}"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="12"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-        <Style x:Key="IconPrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource Accent}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Width" Value="44"/>
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root"
-                        Background="{TemplateBinding Background}"
-                        CornerRadius="10">
-                            <ContentPresenter
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root"
-                                Property="Background"
-                                Value="{StaticResource AccentHover}"/>
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Root"
-                                Property="Opacity"
-                                Value="0.85"/>
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Root"
-                                Property="Opacity"
-                                Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource Accent}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root"
-                        Background="{TemplateBinding Background}"
-                        CornerRadius="8">
-                            <ContentPresenter
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root"
-                                Property="Background"
-                                Value="{StaticResource AccentHover}"/>
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Root"
-                                Property="Opacity"
-                                Value="0.85"/>
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Root"
-                                Property="Opacity"
-                                Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource BgCard}"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="8">
-                            <ContentPresenter
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root"
-                                Property="Background"
-                                Value="{StaticResource SecondaryHoverBg}"/>
-                                <Setter TargetName="Root"
-                                Property="BorderBrush"
-                                Value="{StaticResource SecondaryHoverBorder}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Root"
-                                Property="Background"
-                                Value="{StaticResource SecondaryPressedBg}"/>
-                                <Setter TargetName="Root"
-                                Property="BorderBrush"
-                                Value="{StaticResource Accent}"/>
-                            </Trigger>
-
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style TargetType="ComboBox">
-            <Setter Property="MinHeight" Value="40"/>
-            <Setter Property="Padding" Value="10,4"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-            <Setter Property="Background" Value="{StaticResource BgCard}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush" Value="{StaticResource SecondaryHoverBorder}"/>
-                    <Setter Property="Background" Value="{StaticResource SecondaryHoverBg}"/>
-                </Trigger>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
-                </Trigger>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.6"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-        </Style>
-        <Style TargetType="DataGrid">
-            <Setter Property="AlternationCount" Value="0"/>
-            <Setter Property="RowBackground" Value="White"/>
-            <Setter Property="AlternatingRowBackground" Value="White"/>
-            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#E5E7EB"/>
-            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
-            <Setter Property="HeadersVisibility" Value="Column"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
-            <Setter Property="AlternationCount" Value="100000"/>
-        </Style>
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Background" Value="#F1F5F9"/>
-            <Setter Property="Padding" Value="6"/>
-        </Style>
-        <Style TargetType="Window">
-            <Setter Property="Background" Value="{StaticResource BgMain}"/>
-        </Style>
-        <Style x:Key="TitleText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
-        </Style>
-    </Window.Resources>
+   </Window.Resources>
 
     <Grid d:IsHidden="False">
         <TabControl SelectionChanged="TabControl_SelectionChanged">
@@ -741,7 +534,6 @@ IsReadOnly="True"/>
                     </Border>
                 </Grid>
             </TabItem>
-
             <TabItem Header="Розрахунок ТО2" FontSize="18" x:Name="To2CalculateTab">
                 <Grid Background="#FFE5E5E5">
                     <Grid.ColumnDefinitions>
@@ -756,78 +548,248 @@ IsReadOnly="True"/>
                         <RowDefinition Height="100"></RowDefinition>
                         <RowDefinition></RowDefinition>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Column="0" Grid.Row="0"
-                               Text="Для розрахунку ТО-2 оберіть файл з місячними пробігами: "
-                               TextWrapping="Wrap"
-                               Width="250"
-                               Margin="12, 00, 0, 0"
-                               HorizontalAlignment="Left"
-                               VerticalAlignment="Center"/>
-                    <Button Grid.Column="0" Grid.Row="0"
-                            Name="To2ChooseFileButton"
-                            Content="Обрати файл"
-                            Width="150"
-                            Height="50"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Right"
-                            Margin="0, 10, 10, 0" 
-                            Click="To2ChooseFileButton_Click"/>
-                    <TextBox Grid.Row="1" Grid.Column="0"
-                             IsReadOnly="True"
-                             Name="To2FileNameTextbox"
-                             Text=""
-                             Width="200"
-                             Height="50"
-                             HorizontalAlignment="Left"
-                             VerticalAlignment="Center"
-                             Margin="12, 0, 0, 0"
-                             TextAlignment="Left"
-                             VerticalContentAlignment="Center"/>
-                    <Button Grid.Column="0" Grid.Row="1"
-                            Name="To2CalculateButton"
-                            Content="Розрахувати"
-                            Width="150"
-                            Height="50"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Right"
-                            Margin="0, 0, 10, 0"
-                            IsEnabled="False"
-                            Click="To2CalculateButton_Click"/>
-                    <Button Grid.Column="0" Grid.Row="2"
-                            Name="To2ToFileButton"
-                            Content="Експортувати"
-                            Width="150"
-                            Height="50"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Right"
-                            Margin="0, 0, 10, 0"
-                            IsEnabled="False"
-                            Click="To2ToFileButton_Click"/>
-                    <Button Grid.Column="0" Grid.Row="3"
-                            Name="To2SaveButton"
-                            Content="Зберегти"
-                            Width="150"
-                            Height="50"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Right"
-                            Margin="0, 0, 10, 0"
-                            IsEnabled="False"
-                            Click="To2SaveButton_Click"/>
-                    <Button Grid.Column="0" Grid.Row="4"
-                            Name="To2ExitButton"
-                            Content="Закрити"
-                            Width="150"
-                            Height="50"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Right"
-                            Margin="0, 0, 10, 0"
-                            IsEnabled="True"
-                            Click="To2ExitButton_Click"/>
-                    <GridSplitter Height="800"
-                                  Width="2"
-                                  Background="Black"
-                                  Grid.RowSpan="6"></GridSplitter>
-                    <TextBlock Grid.Row="0" Grid.Column="1"
+                    <Border Grid.Column="0"
+        Grid.RowSpan="6"
+        Style="{StaticResource Card}"
+        Margin="12">
+
+                        <StackPanel>
+
+                            <TextBlock
+            Text="Для розрахунку ТО-2 оберіть файл з місячними пробігами:"
+            TextWrapping="Wrap"
+            Foreground="{StaticResource TextMain}"
+            Margin="0,0,0,12"/>
+
+                            <!-- Обрати файл -->
+                            <Button Name="To2ChooseFileButton"
+                Content="Обрати файл"
+                Style="{StaticResource SecondaryButton}"
+                Height="44"
+                Click="To2ChooseFileButton_Click"/>
+
+                            <TextBox Name="To2FileNameTextbox"
+         IsReadOnly="True"
+         Height="44"
+         Margin="0,12,0,0"
+         Padding="12,0"
+         VerticalContentAlignment="Center"
+         HorizontalContentAlignment="Center"
+         Background="{StaticResource BgCard}"
+         BorderBrush="{StaticResource BorderStrong}"
+         BorderThickness="1"
+         FontSize="14"
+         Foreground="{StaticResource TextMain}"
+         HorizontalScrollBarVisibility="Hidden"
+         VerticalScrollBarVisibility="Hidden"/>
+
+
+                            <!-- Розрахувати -->
+                            <Button Name="To2CalculateButton"
+                Content="Розрахувати"
+                Style="{StaticResource PrimaryButton}"
+                Height="44"
+                Margin="0,16,0,0"
+                IsEnabled="False"
+                Click="To2CalculateButton_Click"/>
+
+                            <!-- ГРУПА ДІЙ -->
+                            <StackPanel Margin="0,20,0,0">
+
+                                <!-- Експортувати зі стрілкою -->
+                                <Button Name="To2ToFileButton"
+        Style="{StaticResource SecondaryButton}"
+        Height="44"
+        IsEnabled="False"
+        Click="To2ToFileButton_Click">
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                   Text=""
+                   FontFamily="Segoe MDL2 Assets"
+                   FontSize="16"
+                   VerticalAlignment="Center"
+                   Margin="0,0,8,0"/>
+
+                                        <TextBlock Grid.Column="1"
+                   Text="Зберегти у файл"
+                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+
+                                <!-- Записати зміни -->
+                                <Button Name="To2SaveButton"
+                    Content="Записати зміни"
+                    Style="{StaticResource PrimaryButton}"
+                    Height="44"
+                    Margin="0,12,0,0"
+                    IsEnabled="False"
+                    Click="To2SaveButton_Click"/>
+
+                            </StackPanel>
+
+                            <Separator Margin="0,20"/>
+
+                            <!-- Закрити -->
+                            <Button Name="To2ExitButton"
+                Content="Закрити"
+                Style="{StaticResource SecondaryButton}"
+                Height="44"
+                Click="To2ExitButton_Click"/>
+
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1"
+        Grid.Row="0"
+        Grid.RowSpan="6"
+        Style="{StaticResource Card}">
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                       Name="To2Textblock"
+                       Text="Список тролейбусів для проходження ТО-2:"
+                       Style="{StaticResource TitleText}"
+                       VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <DataGrid Name="To2CalculateDatagrid"
+                      Margin="0,12,0,0"
+                      ItemsSource="{Binding TrolleybusCollection}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      AlternationCount="1000"
+                      Visibility="Visible"
+                      EnableRowVirtualization="False">
+
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
+                                            Path=(ItemsControl.AlternationIndex),
+                                            Converter={StaticResource IndexConverter}}"
+                                           TextAlignment="Center"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="100"/>
+                                        <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="150"/>
+
+                                        <DataGridTextColumn Header="Пробіг між ТО-2"
+                                        Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}"
+                                        Width="*"
+                                        x:Name="To2DataGridTextColumnHeader">
+                                            <DataGridTextColumn.CellStyle>
+                                                <Style TargetType="DataGridCell">
+                                                    <Setter Property="Background"
+                                        Value="{Binding to2Mileage,
+                                        Converter={StaticResource MileageToBackgroundConverter}}"/>
+                                                </Style>
+                                            </DataGridTextColumn.CellStyle>
+                                        </DataGridTextColumn>
+
+                                        <DataGridTemplateColumn Header="Обрати" Width="200" x:Name="ChooseTrolleybuses">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding nextMonthTo2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="Дія" Width="140">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="Відмітити"
+                    Style="{StaticResource SecondaryButton}"
+                    Height="32"
+                    Click="MarkTo2Button_Click"
+                    Tag="{Binding}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <DataGrid Name="To2CheckDatagrid"
+                      Margin="0,12,0,0"
+                      ItemsSource="{Binding TrolleybusCollection}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      AlternationCount="1000"
+                      Visibility="Collapsed">
+
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
+                                            Path=(ItemsControl.AlternationIndex),
+                                            Converter={StaticResource IndexConverter}}"
+                                           TextAlignment="Center"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="150"/>
+                                        <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
+
+                                        <DataGridTextColumn Header="Пробіг між ТО-2"
+                                        Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}"
+                                        Width="*"
+                                        x:Name="To2CheckDataGridTextColumnHeader">
+                                            <DataGridTextColumn.CellStyle>
+                                                <Style TargetType="DataGridCell">
+                                                    <Setter Property="Background"
+                                        Value="{Binding to2Mileage,
+                                        Converter={StaticResource MileageToBackgroundConverter}}"/>
+                                                </Style>
+                                            </DataGridTextColumn.CellStyle>
+                                        </DataGridTextColumn>
+
+                                        <DataGridTemplateColumn Header="Дата проходження ТО-2" Width="200">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <DatePicker SelectedDate="{Binding To2Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+
+                                        <DataGridTemplateColumn Header="" Width="50">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsTo2Passed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!--<TextBlock Grid.Row="0" Grid.Column="1"
                                Name="To2Textblock"
                                Text="Список тролейбусів для проходження ТО-2:"
                                VerticalAlignment="Center"
@@ -875,7 +837,7 @@ IsReadOnly="True"/>
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
-                    <!-- 
+                     
                     <DataGrid Grid.Row="1" Grid.RowSpan="3" Grid.Column="1"
                               Name="To2CheckDatagrid"
                               Margin="10"
@@ -920,8 +882,8 @@ IsReadOnly="True"/>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
-                    </DataGrid>
-                    -->
+                    </DataGrid>-->
+                    
                 </Grid>
 
             </TabItem>

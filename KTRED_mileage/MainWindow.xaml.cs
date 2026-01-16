@@ -918,6 +918,7 @@ namespace KTRED_mileage
             Utility.GetTrolleybusDataFromDB(Trolleybuses, TrolleybusCollection);
             ChooseTo2TrueTrolleybuses(TrolleybusCollection);
             To2Textblock.Text = "Список тролейбусів для проходження ТО-2: ";
+            To2DataGridTextColumnHeader.Header = "Пробіг між ТО-2";
             ChooseTrolleybuses.Visibility = Visibility.Collapsed;
         }
 
@@ -932,6 +933,32 @@ namespace KTRED_mileage
                 }
 
                 e.Handled = true;
+            }
+        }
+
+        private async void MarkTo2Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (To2CalculateDatagrid.SelectedItem is not TrolleybusData selected)
+                return;
+
+            var window = new To2MarkWindow
+            {
+                Owner = this
+            };
+
+            if (window.ShowDialog() == true)
+            {
+                var filter = Builders<Trolleybus>.Filter.Eq(t => t.tailNumber, selected.tailNumber);
+
+                var update = Builders<Trolleybus>.Update
+                    .Set(t => t.nextMonthTo2, false)
+                    .Set(t => t.to2Mileage, window.AfterTo2Mileage)
+                    .Set(t => t.lastTo2Date, window.SelectedTo2Date)
+                    .Set(t => t.lastEditDate, DateTime.Now);
+
+                await _dbContext.Trolleybuses.UpdateOneAsync(filter, update);
+
+                await _viewModel.LoadTrolleybusesAsync();
             }
         }
     }

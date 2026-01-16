@@ -1,0 +1,10 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:KTRED_mileage">
+
+    <local:IndexConverter x:Key="IndexConverter"/>
+    <local:MileageToBackgroundConverter x:Key="MileageToBackgroundConverter"/>
+    <local:IntToStringConverter x:Key="IntToStringConverter"/>
+
+</ResourceDictionary>

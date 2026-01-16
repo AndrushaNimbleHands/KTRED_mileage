@@ -9,7 +9,7 @@ using System.Windows.Data;
 
 namespace KTRED_mileage
 {
-    internal class IntToStringConverter : IValueConverter
+    public class IntToStringConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
