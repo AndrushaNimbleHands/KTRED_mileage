@@ -554,7 +554,7 @@ public class ExcelUtility
             var worksheet = workbook.Worksheets.First();
             date = worksheet.Cell("D3").GetText().Split(" ").Last();
         }
-            return $"Пробіг між ТО-2 станом на {date}";
+            return $"Пробіг по {date}";
     }
 
     public static void To2SaveToExcel (List<TrolleybusData> trolleybusesData, ObservableCollection<Trolleybus> trolleybuses, string filePath, string header)

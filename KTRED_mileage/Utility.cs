@@ -61,7 +61,8 @@ namespace KTRED_mileage
                     to2Mileage = tr.to2Mileage,
                     sr2Mileage = tr.sr2Mileage,
                     generalMileage = tr.generalMileage,
-                    nextMonthTo2 = tr.nextMonthTo2
+                    nextMonthTo2 = tr.nextMonthTo2,
+                    lastTo2Date = tr.lastTo2Date
                 };
                 trolleybusCollection.Add(trolleybus);
             }

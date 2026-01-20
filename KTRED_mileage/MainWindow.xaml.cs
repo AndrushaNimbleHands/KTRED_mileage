@@ -599,7 +599,6 @@ namespace KTRED_mileage
             AddMileageTrolleybusInfoPanel.Visibility = Visibility.Hidden;
         }
 
-
         private void GeneralMileageExportButton_Click(object sender, RoutedEventArgs e)
         {
             ExcelUtility.ExportToExcel(Trolleybuses, ExcelExportFileName);
@@ -751,22 +750,33 @@ namespace KTRED_mileage
         }
         private async void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (e.Source is TabControl tabControl && tabControl.SelectedItem is TabItem selectedTab)
+            if (e.Source is not TabControl tabControl ||
+                    tabControl.SelectedItem is not TabItem selectedTab)
+                return;
+
+            if (DataContext is not MainViewModel viewModel)
+                return;
+
+            if (selectedTab.Name == "To2CalculateTab")
             {
-                if (DataContext is MainViewModel viewModel)
+                if (!viewModel.IsTo2Calculated)
                 {
-                    await viewModel.LoadTrolleybusTypesAsync();
-                    await viewModel.LoadTrolleybusTypeNamesAsync();
                     await viewModel.LoadTrolleybusesAsync();
-                    await viewModel.LoadTrolleybusesNumbersAsync();
+                    Utility.GetTrolleybusDataFromDB(
+                        viewModel.Trolleybuses,
+                        viewModel.TrolleybusCollection);
+
+                    Utility.ChooseTo2TrueTrolleybuses(viewModel.TrolleybusCollection);
                 }
-                if (selectedTab.Name == "To2CalculateTab")
-                {
-                    Utility.GetTrolleybusDataFromDB(Trolleybuses, TrolleybusCollection);
-                    Utility.ChooseTo2TrueTrolleybuses(TrolleybusCollection);
-                    ChooseTrolleybuses.Visibility = Visibility.Collapsed;
-                }
+
+                ChooseTrolleybuses.Visibility = Visibility.Collapsed;
+                return;
             }
+
+            await viewModel.LoadTrolleybusTypesAsync();
+            await viewModel.LoadTrolleybusTypeNamesAsync();
+            await viewModel.LoadTrolleybusesAsync();
+            await viewModel.LoadTrolleybusesNumbersAsync();
         }
         private void AddToFileMonthComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -833,12 +843,16 @@ namespace KTRED_mileage
             if (DataContext is MainViewModel viewModel)
             {
                 await viewModel.LoadTrolleybusesAsync();
+                viewModel.IsTo2Calculated = true;
             }
             Utility.GetTrolleybusDataFromDB(Trolleybuses, TrolleybusCollection);
             ExcelUtility.ImportMileageFromExcel(TrolleybusCollection, to2ChooseFilePath);
             Utility.ChooseTo2Trolleybuses(TrolleybusCollection);
             To2ToFileButton.IsEnabled = true;
             To2SaveButton.IsEnabled = true;
+            To2Textblock.Text = "Оберіть тролейбуси для проходження ТО-2: ";
+            MarkTrolleybuses.Visibility = Visibility.Collapsed;
+            To2DateColumn.Visibility = Visibility.Visible;
             ChooseTrolleybuses.Visibility = Visibility.Visible;
         }
 
@@ -899,7 +913,9 @@ namespace KTRED_mileage
                 await _dbContext.Trolleybuses.UpdateOneAsync(filter, update);
                 if (DataContext is MainViewModel viewModel)
                 {
+                    viewModel.IsTo2Calculated = false;
                     await viewModel.LoadTrolleybusesAsync();
+
                 }
             }
 
@@ -911,15 +927,23 @@ namespace KTRED_mileage
 
         }
 
-        private void To2ExitButton_Click(object sender, RoutedEventArgs e)
+        private async void To2ExitButton_Click(object sender, RoutedEventArgs e)
         {
             To2SaveButton.IsEnabled = false;
             To2ToFileButton.IsEnabled = false;
             Utility.GetTrolleybusDataFromDB(Trolleybuses, TrolleybusCollection);
             ChooseTo2TrueTrolleybuses(TrolleybusCollection);
-            To2Textblock.Text = "Список тролейбусів для проходження ТО-2: ";
+            To2Textblock.Text = "Список тролейбусів для проходження ТО-2 в поточному місяці: ";
             To2DataGridTextColumnHeader.Header = "Пробіг між ТО-2";
             ChooseTrolleybuses.Visibility = Visibility.Collapsed;
+            MarkTrolleybuses.Visibility = Visibility.Visible;
+            To2DateColumn.Visibility = Visibility.Collapsed;
+            if (DataContext is MainViewModel viewModel)
+            {
+                viewModel.IsTo2Calculated = false;
+                await viewModel.LoadTrolleybusesAsync();
+
+            }
         }
 
         private void AddMileageChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)

@@ -17,6 +17,8 @@ namespace KTRED_mileage
         private ObservableCollection<TrolleybusType> _trolleybusTypes;
         private ObservableCollection<string> _trolleybusTypeNames;
         private TrolleybusType? _selectedTrolleybusType;
+        public bool IsTo2Calculated { get; set; }
+
 
         public TrolleybusType? SelectedTrolleybusType
         {

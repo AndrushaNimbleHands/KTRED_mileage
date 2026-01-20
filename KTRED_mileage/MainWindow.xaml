@@ -11,12 +11,11 @@
         <local:MainViewModel/>
     </Window.DataContext>
     <Window.Resources>
-   </Window.Resources>
+    </Window.Resources>
 
     <Grid d:IsHidden="False">
         <TabControl SelectionChanged="TabControl_SelectionChanged">
             <TabItem Header="Пробіг загальний" FontSize="18">
-
                 <Grid Margin="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="260"/>
@@ -336,7 +335,7 @@ IsReadOnly="True"/>
                                     Width="64"
                                     Height="40"
                                     Margin="12,0,0,0"
-                                    Click="AddMileageChooseTrolleybusOkButton_Click"/>  
+                                    Click="AddMileageChooseTrolleybusOkButton_Click"/>
                             </Grid>
                             <StackPanel x:Name="AddMileageTrolleybusInfoPanel" Visibility="Collapsed">
                                 <TextBlock
@@ -406,7 +405,7 @@ IsReadOnly="True"/>
                                     FontSize="16"
                                     FontWeight="SemiBold"
                                     Margin="0,16,0,8"/>
-                                
+
                                 <Grid Margin="0,0,0,16">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -417,7 +416,7 @@ IsReadOnly="True"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
-                                     </Grid.RowDefinitions>
+                                    </Grid.RowDefinitions>
                                     <TextBlock Text="Дата останнього ТО-2:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
                                     <TextBlock Text="{Binding LastTo2Date}" Grid.Row="0" Grid.Column="1"/>
 
@@ -549,60 +548,47 @@ IsReadOnly="True"/>
                         <RowDefinition></RowDefinition>
                     </Grid.RowDefinitions>
                     <Border Grid.Column="0"
-        Grid.RowSpan="6"
-        Style="{StaticResource Card}"
-        Margin="12">
-
+                            Grid.RowSpan="6"
+                            Style="{StaticResource Card}"
+                            Margin="12">
                         <StackPanel>
-
                             <TextBlock
-            Text="Для розрахунку ТО-2 оберіть файл з місячними пробігами:"
-            TextWrapping="Wrap"
-            Foreground="{StaticResource TextMain}"
-            Margin="0,0,0,12"/>
-
-                            <!-- Обрати файл -->
+                                Text="Для розрахунку ТО-2 оберіть файл з місячними пробігами:"
+                                TextWrapping="Wrap"
+                                Foreground="{StaticResource TextMain}"
+                                Margin="0,0,0,12"/>
                             <Button Name="To2ChooseFileButton"
-                Content="Обрати файл"
-                Style="{StaticResource SecondaryButton}"
-                Height="44"
-                Click="To2ChooseFileButton_Click"/>
-
+                                    Content="Обрати файл"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="44"
+                                    Click="To2ChooseFileButton_Click"/>
                             <TextBox Name="To2FileNameTextbox"
-         IsReadOnly="True"
-         Height="44"
-         Margin="0,12,0,0"
-         Padding="12,0"
-         VerticalContentAlignment="Center"
-         HorizontalContentAlignment="Center"
-         Background="{StaticResource BgCard}"
-         BorderBrush="{StaticResource BorderStrong}"
-         BorderThickness="1"
-         FontSize="14"
-         Foreground="{StaticResource TextMain}"
-         HorizontalScrollBarVisibility="Hidden"
-         VerticalScrollBarVisibility="Hidden"/>
-
-
-                            <!-- Розрахувати -->
+                                     IsReadOnly="True"
+                                     Height="44"
+                                     Margin="0,12,0,0"
+                                     Padding="12,0"
+                                     VerticalContentAlignment="Center"
+                                     HorizontalContentAlignment="Center"
+                                     Background="{StaticResource BgCard}"
+                                     BorderBrush="{StaticResource BorderStrong}"
+                                     BorderThickness="1"
+                                     FontSize="14"
+                                     Foreground="{StaticResource TextMain}"
+                                     HorizontalScrollBarVisibility="Hidden"
+                                     VerticalScrollBarVisibility="Hidden"/>
                             <Button Name="To2CalculateButton"
-                Content="Розрахувати"
-                Style="{StaticResource PrimaryButton}"
-                Height="44"
-                Margin="0,16,0,0"
-                IsEnabled="False"
-                Click="To2CalculateButton_Click"/>
-
-                            <!-- ГРУПА ДІЙ -->
+                                    Content="Розрахувати"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="44"
+                                    Margin="0,16,0,0"
+                                    IsEnabled="False"
+                                    Click="To2CalculateButton_Click"/>
                             <StackPanel Margin="0,20,0,0">
-
-                                <!-- Експортувати зі стрілкою -->
                                 <Button Name="To2ToFileButton"
-        Style="{StaticResource SecondaryButton}"
-        Height="44"
-        IsEnabled="False"
-        Click="To2ToFileButton_Click">
-
+                                        Style="{StaticResource SecondaryButton}"
+                                        Height="44"
+                                        IsEnabled="False"
+                                        Click="To2ToFileButton_Click">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -610,44 +596,39 @@ IsReadOnly="True"/>
                                         </Grid.ColumnDefinitions>
 
                                         <TextBlock Grid.Column="0"
-                   Text=""
-                   FontFamily="Segoe MDL2 Assets"
-                   FontSize="16"
-                   VerticalAlignment="Center"
-                   Margin="0,0,8,0"/>
+                                       Text=""
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="16"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0"/>
 
                                         <TextBlock Grid.Column="1"
-                   Text="Зберегти у файл"
-                   VerticalAlignment="Center"/>
+                                       Text="Зберегти у файл"
+                                       VerticalAlignment="Center"/>
                                     </Grid>
                                 </Button>
-
-                                <!-- Записати зміни -->
                                 <Button Name="To2SaveButton"
-                    Content="Записати зміни"
-                    Style="{StaticResource PrimaryButton}"
-                    Height="44"
-                    Margin="0,12,0,0"
-                    IsEnabled="False"
-                    Click="To2SaveButton_Click"/>
+                                        Content="Записати зміни"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Height="44"
+                                        Margin="0,12,0,0"
+                                        IsEnabled="False"
+                                        Click="To2SaveButton_Click"/>
 
                             </StackPanel>
-
                             <Separator Margin="0,20"/>
-
-                            <!-- Закрити -->
                             <Button Name="To2ExitButton"
-                Content="Закрити"
-                Style="{StaticResource SecondaryButton}"
-                Height="44"
-                Click="To2ExitButton_Click"/>
+                                    Content="Закрити"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="44"
+                                    Click="To2ExitButton_Click"/>
 
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="1"
-        Grid.Row="0"
-        Grid.RowSpan="6"
-        Style="{StaticResource Card}">
+                            Grid.Row="0"
+                            Grid.RowSpan="6"
+                            Style="{StaticResource Card}">
 
                         <Grid>
                             <Grid.RowDefinitions>
@@ -660,230 +641,132 @@ IsReadOnly="True"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0"
-                       Name="To2Textblock"
-                       Text="Список тролейбусів для проходження ТО-2:"
-                       Style="{StaticResource TitleText}"
-                       VerticalAlignment="Center"/>
+                                           Name="To2Textblock"
+                                           Text="Список тролейбусів для проходження ТО-2 в поточному місяці:"
+                                           Style="{StaticResource TitleText}"
+                                           VerticalAlignment="Center"/>
                             </Grid>
 
                             <Grid Grid.Row="1">
                                 <DataGrid Name="To2CalculateDatagrid"
-                      Margin="0,12,0,0"
-                      ItemsSource="{Binding TrolleybusCollection}"
-                      AutoGenerateColumns="False"
-                      CanUserAddRows="False"
-                      IsReadOnly="True"
-                      HeadersVisibility="Column"
-                      AlternationCount="1000"
-                      Visibility="Visible"
-                      EnableRowVirtualization="False">
+                                          Margin="0,12,0,0"
+                                          ItemsSource="{Binding TrolleybusCollection}"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          IsReadOnly="True"
+                                          HeadersVisibility="Column"
+                                          AlternationCount="1000"
+                                          Visibility="Visible"
+                                          EnableRowVirtualization="False"
+                                          RowHeight="32"
+                                          MinRowHeight="32">
+                                    <DataGrid.CellStyle>
+                                        <Style TargetType="DataGridCell">
+                                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                            <Setter Property="Padding" Value="6,0"/>
+                                        </Style>
+                                    </DataGrid.CellStyle>
 
                                     <DataGrid.Columns>
+
                                         <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
-                                            Path=(ItemsControl.AlternationIndex),
-                                            Converter={StaticResource IndexConverter}}"
-                                           TextAlignment="Center"/>
+                                                                              Path=(ItemsControl.AlternationIndex),
+                                                                              Converter={StaticResource IndexConverter}}"
+                                                               TextAlignment="Center"
+                                                               VerticalAlignment="Center"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="100">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
 
-                                        <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="100"/>
-                                        <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="150"/>
-
+                                        <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="150">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                         <DataGridTextColumn Header="Пробіг між ТО-2"
-                                        Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}"
-                                        Width="*"
-                                        x:Name="To2DataGridTextColumnHeader">
+                                                        Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}"
+                                                        Width="*"
+                                                        x:Name="To2DataGridTextColumnHeader">
                                             <DataGridTextColumn.CellStyle>
                                                 <Style TargetType="DataGridCell">
                                                     <Setter Property="Background"
-                                        Value="{Binding to2Mileage,
-                                        Converter={StaticResource MileageToBackgroundConverter}}"/>
+                                                            Value="{Binding to2Mileage,
+                                                                            Converter={StaticResource MileageToBackgroundConverter}}"/>
+                                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                    <Setter Property="Padding" Value="6,0"/>
                                                 </Style>
+                                                
                                             </DataGridTextColumn.CellStyle>
+                                             <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
 
-                                        <DataGridTemplateColumn Header="Обрати" Width="200" x:Name="ChooseTrolleybuses">
+                                        <DataGridTextColumn Header="Дата ТО-2"
+                                                            Binding="{Binding lastTo2Date, StringFormat={}{0:dd.MM.yyyy}}"
+                                                            x:Name="To2DateColumn"
+                                                            Visibility="Collapsed"
+                                                            Width="150">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+
+                                        <DataGridTemplateColumn Header="Обрати" Width="150" x:Name="ChooseTrolleybuses">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <CheckBox IsChecked="{Binding nextMonthTo2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
+                                                              HorizontalAlignment="Center"
+                                                              VerticalAlignment="Center"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
-                                        <DataGridTemplateColumn Header="Дія" Width="140">
+
+                                        <DataGridTemplateColumn Header="" Width="250" x:Name="MarkTrolleybuses">
+                                            <DataGridTemplateColumn.CellStyle>
+                                                <Style TargetType="DataGridCell">
+                                                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                                    <Setter Property="Padding" Value="6,0"/>
+                                                </Style>
+                                            </DataGridTemplateColumn.CellStyle>
+
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Button Content="Відмітити"
-                    Style="{StaticResource SecondaryButton}"
-                    Height="32"
-                    Click="MarkTo2Button_Click"
-                    Tag="{Binding}"/>
+                                                            Style="{StaticResource SecondaryButton}"
+                                                            Width="120"
+                                                            Height="28"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            Click="MarkTo2Button_Click"
+                                                            Tag="{Binding}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
 
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                                <DataGrid Name="To2CheckDatagrid"
-                      Margin="0,12,0,0"
-                      ItemsSource="{Binding TrolleybusCollection}"
-                      AutoGenerateColumns="False"
-                      CanUserAddRows="False"
-                      IsReadOnly="True"
-                      HeadersVisibility="Column"
-                      AlternationCount="1000"
-                      Visibility="Collapsed">
-
-                                    <DataGrid.Columns>
-                                        <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
-                                            Path=(ItemsControl.AlternationIndex),
-                                            Converter={StaticResource IndexConverter}}"
-                                           TextAlignment="Center"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                        </DataGridTemplateColumn>
-
-                                        <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="150"/>
-                                        <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
-
-                                        <DataGridTextColumn Header="Пробіг між ТО-2"
-                                        Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}"
-                                        Width="*"
-                                        x:Name="To2CheckDataGridTextColumnHeader">
-                                            <DataGridTextColumn.CellStyle>
-                                                <Style TargetType="DataGridCell">
-                                                    <Setter Property="Background"
-                                        Value="{Binding to2Mileage,
-                                        Converter={StaticResource MileageToBackgroundConverter}}"/>
-                                                </Style>
-                                            </DataGridTextColumn.CellStyle>
-                                        </DataGridTextColumn>
-
-                                        <DataGridTemplateColumn Header="Дата проходження ТО-2" Width="200">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <DatePicker SelectedDate="{Binding To2Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                        </DataGridTemplateColumn>
-
-                                        <DataGridTemplateColumn Header="" Width="50">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <CheckBox IsChecked="{Binding IsTo2Passed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                        </DataGridTemplateColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
 
                             </Grid>
                         </Grid>
                     </Border>
-
-                    <!--<TextBlock Grid.Row="0" Grid.Column="1"
-                               Name="To2Textblock"
-                               Text="Список тролейбусів для проходження ТО-2:"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Center"
-                               FontSize="22"
-                               Visibility="Visible"/>
-
-                    <DataGrid Grid.Row="1" Grid.RowSpan="5" Grid.Column="1"
-                              Name="To2CalculateDatagrid"
-                              Margin="10"
-                              ItemsSource="{Binding TrolleybusCollection}" 
-                              AutoGenerateColumns="False" 
-                              CanUserAddRows="False" 
-                              IsReadOnly="True"
-                              HeadersVisibility="Column"
-                              AlternationCount="1000"
-                              Visibility="Visible"
-                              EnableRowVirtualization="False">
-                        <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
-                                                    Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
-                                                    TextAlignment="Center"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="100" />
-                            <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="150"/>
-                            <DataGridTextColumn Header="Пробіг між ТО-2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="*" x:Name="To2DataGridTextColumnHeader">
-                                <DataGridTextColumn.CellStyle>
-                                    <Style TargetType="DataGridCell">
-                                        <Setter Property="Background" Value="{Binding to2Mileage, Converter={StaticResource MileageToBackgroundConverter}}"/>
-                                    </Style>
-                                </DataGridTextColumn.CellStyle>
-                            </DataGridTextColumn>
-                            <DataGridTemplateColumn Header="Обрати" Width="200" x:Name="ChooseTrolleybuses">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <CheckBox IsChecked="{Binding nextMonthTo2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                     
-                    <DataGrid Grid.Row="1" Grid.RowSpan="3" Grid.Column="1"
-                              Name="To2CheckDatagrid"
-                              Margin="10"
-                              ItemsSource="{Binding TrolleybusCollection}" 
-                              AutoGenerateColumns="False" 
-                              CanUserAddRows="False" 
-                              IsReadOnly="True"
-                              HeadersVisibility="Column"
-                              AlternationCount="1000"
-                              Visibility="Collapsed">
-                        <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="№ з/п" Width="100" IsReadOnly="True">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, 
-                                                    Path=(ItemsControl.AlternationIndex), Converter={StaticResource IndexConverter}}" 
-                                                    TextAlignment="Center"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Борт.№" Binding="{Binding tailNumber}" Width="150" />
-                            <DataGridTextColumn Header="Тип" Binding="{Binding type}" Width="200"/>
-                            <DataGridTextColumn Header="Пробіг між ТО-2" Binding="{Binding to2Mileage, StringFormat={}{0:0.0}}" Width="*" x:Name="To2CheckDataGridTextColumnHeader">
-                                <DataGridTextColumn.CellStyle>
-                                    <Style TargetType="DataGridCell">
-                                        <Setter Property="Background" Value="{Binding to2Mileage, Converter={StaticResource MileageToBackgroundConverter}}"/>
-                                    </Style>
-                                </DataGridTextColumn.CellStyle>
-                            </DataGridTextColumn>
-                            <DataGridTemplateColumn Header="Дата проходження ТО-2" Width="200">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <DatePicker SelectedDate="{Binding To2Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="" Width="50">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsTo2Passed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>-->
-                    
                 </Grid>
 
             </TabItem>
