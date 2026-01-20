@@ -162,7 +162,6 @@ IsReadOnly="True"/>
                     <Grid Grid.Column="1">
                         <Border Style="{StaticResource Card}"
                     Name="GeneralMileageDataGrid">
-
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -204,7 +203,8 @@ IsReadOnly="True"/>
                                 IsReadOnly="True"
                                 EnableRowVirtualization="True"
                                 RowHeaderWidth="60"
-                                LoadingRow="GeneralMileageDataGrid_LoadingRow">
+                                LoadingRow="GeneralMileageDataGrid_LoadingRow"
+                                          Background="{StaticResource BgCard}">
 
                                     <DataGrid.Columns>
                                         <DataGridTemplateColumn Header="№ з/п" Width="80" IsReadOnly="True">
@@ -260,7 +260,8 @@ IsReadOnly="True"/>
                                 IsReadOnly="True"
                                 EnableRowVirtualization="True"
                                 RowHeaderWidth="60"
-                                LoadingRow="GeneralMileageDataGrid_LoadingRow">
+                                LoadingRow="GeneralMileageDataGrid_LoadingRow"
+                                          Background="{StaticResource BgCard}">
 
                                     <DataGrid.Columns>
                                         <DataGridTemplateColumn Header="№ з/п" Width="80">
@@ -534,7 +535,7 @@ IsReadOnly="True"/>
                 </Grid>
             </TabItem>
             <TabItem Header="Розрахунок ТО2" FontSize="18" x:Name="To2CalculateTab">
-                <Grid Background="#FFE5E5E5">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="500"></ColumnDefinition>
                         <ColumnDefinition></ColumnDefinition>
@@ -628,8 +629,8 @@ IsReadOnly="True"/>
                     <Border Grid.Column="1"
                             Grid.Row="0"
                             Grid.RowSpan="6"
-                            Style="{StaticResource Card}">
-
+                            Style="{StaticResource Card}"
+                            Margin="4, 12, 12, 12">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -659,7 +660,8 @@ IsReadOnly="True"/>
                                           Visibility="Visible"
                                           EnableRowVirtualization="False"
                                           RowHeight="32"
-                                          MinRowHeight="32">
+                                          MinRowHeight="32"
+                                          Background="{StaticResource BgCard}">
                                     <DataGrid.CellStyle>
                                         <Style TargetType="DataGridCell">
                                             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -771,201 +773,241 @@ IsReadOnly="True"/>
 
             </TabItem>
             <TabItem Header="Додати тролейбус" FontSize="18">
-                <Grid Background="#FFE5E5E5">
+                <Grid Margin="16">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock />
-                    <Grid Grid.Row="0" Grid.Column="0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Top" 
-                                   Margin="40,22"
-                                   Text="Введіть бортовий номер [4 цифри]*:"
-                                   FontSize="20"/>
-                        <TextBox Grid.Row="0" Grid.Column="0"
+
+                    <!-- LEFT -->
+                    <Border Grid.Column="0"
+                Style="{StaticResource Card}"
+                Margin="0,0,16,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Основні дані"
+                           Style="{StaticResource TitleText}"/>
+
+                            <StackPanel Grid.Row="1">
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Бортовий номер [4 цифри]*:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <TextBox Grid.Column="1"
+
+                                 Width="100"
+                                 HorizontalAlignment="Right"
                                  Name="NewTrolleybusTailNumberTextbox"
-                                 HorizontalAlignment="Right" 
-                                 Margin="50, 20" 
-                                 TextWrapping="Wrap"                    
-                                 VerticalAlignment="Top" 
-                                 Width="200" 
                                  MaxLength="4"
-                                 FontSize="20"
+                                             VerticalContentAlignment="Center"
+
                                  PreviewTextInput="NewTrolleybusTailNumberTextbox_PreviewTextInput"/>
-                        <TextBlock Grid.Row="1" Grid.Column="0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Top" 
-                                   Margin="40, 22"
-                                   Text="Введіть інвентарний номер*:"
-                                   FontSize="20"/>
-                        <TextBox Grid.Row="1" Grid.Column="0"
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Інвентарний номер*:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <TextBox Grid.Column="1"
+                                 Width="320"
+                                 HorizontalAlignment="Right"
                                  Name="NewTrolleybusInventoryNumberTextbox"
-                                 HorizontalAlignment="Right" 
-                                 Margin="50, 20" 
-                                 TextWrapping="Wrap"                    
-                                 VerticalAlignment="Top" 
-                                 Width="300" 
-                                 FontSize="20"
-                                 PreviewTextInput="NewTrolleybusInventoryNumberTextbox_PreviewTextInput"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Top" 
-                                   Margin="40, 22"
-                                   FontSize="20"
-                                   Text="Оберіть тип тролейбуса:"/>
-                        <ComboBox Grid.Row="2" x:Name="NewTrolleybusTypeComboBox"
+                                 PreviewTextInput="NewTrolleybusInventoryNumberTextbox_PreviewTextInput"
+                                             VerticalContentAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Тип тролейбуса:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <ComboBox Grid.Column="1"
+                                  Width="200"
+                                  HorizontalAlignment="Right"
+                                  x:Name="NewTrolleybusTypeComboBox"
                                   ItemsSource="{Binding TrolleybusTypeNames}"
                                   SelectedItem="{Binding SelectedTrolleybusType.typeName, Mode=TwoWay}"
-                                  IsTextSearchEnabled="False"
-                                  Width="200"
-                                  FontSize="18"
-                                  HorizontalAlignment="Right"
-                                  VerticalAlignment="Top" 
-                                  Margin="50, 20"/>
-                        <TextBlock Grid.Row="3" Grid.Column="0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Top" 
-                                   Margin="40, 22"
-                                   Text="Введіть дату введення в експлуатацію*:"
-                                   FontSize="20"/>
-                        <DatePicker Grid.Row="3" Grid.Column="0"
+                                              VerticalContentAlignment="Center"
+                                              IsEditable="True"
+                                              IsReadOnly="True"/>
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Дата введення*:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <DatePicker Grid.Column="1"
+                                    Width="150"
+                                    HorizontalAlignment="Right"
                                     Name="NewTrolleybusStartDatePicker"
-                                    Width="200"
-                                    Margin="50, 20"
-                                    VerticalAlignment="Top"
-                                    HorizontalAlignment="Right"/>
-                        <Button Grid.Row="4" Grid.Column="0"
-                                Name="NewTrolleybusAddButton"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Width="200"
-                                Height="50"
-                                Content="Додати тролейбус"
-                                Click="NewTrolleybusAddButton_Click"/>
+                                                VerticalContentAlignment="Center"/>
+                                </Grid>
 
-                    </Grid>
-                    <GridSplitter Height="800"
-                                  Width="2"
-                                  Background="Black"></GridSplitter>
-                    <Grid Grid.Row="0" Grid.Column="1">
-                        <Grid.RowDefinitions>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                            <RowDefinition></RowDefinition>
-                        </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Top" 
-                                    Margin="20, 22"
-                                    Text="Введіть пробіг за місяць:"
-                                    FontSize="20"/>
-                        <TextBox Grid.Row="0" Grid.Column="0"
-                                 Name="NewTrolleybusMileagePerMonthTextbox"
-                                 HorizontalAlignment="Right" 
-                                 Margin="50, 20" 
-                                 TextWrapping="Wrap"                    
-                                 VerticalAlignment="Top"
-                                 Width="250"
-                                 FontSize="20"/>
-                        <TextBlock Grid.Row="1" Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Top" 
-                                    Margin="20, 22"
-                                    Text="Введіть пробіг між ТО-2:"
-                                    FontSize="20"/>
-                        <TextBox Grid.Row="1" Grid.Column="0"
-                                 Name="NewTrolleybusMileagePerTo2Textbox"
-                                 HorizontalAlignment="Right" 
-                                 Margin="50, 20" 
-                                 TextWrapping="Wrap"                    
-                                 VerticalAlignment="Top"
-                                 Width="250"
-                                 FontSize="20"/>
-                        <TextBlock Grid.Row="1" Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Bottom" 
-                                    Margin="20, 50"
-                                    Text="Введіть дату останнього ТО-2:"
-                                    FontSize="20"/>
-                        <DatePicker Grid.Row="1" Grid.Column="0"
-                                    Name="NewTrolleybusLastTo2DatePicker"
-                                    Width="200"
-                                    Margin="50, 50"
-                                    VerticalAlignment="Bottom"
-                                    HorizontalAlignment="Right"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Top" 
-                                   Margin="20, 22"
-                                   Text="Введіть пробіг між СР-2:"
-                                   FontSize="20"/>
-                        <TextBox Grid.Row="2" Grid.Column="0"
-                                 Name="NewTrolleybusMileagePerSr2Textbox"
-                                 HorizontalAlignment="Right" 
-                                 Margin="50, 20" 
-                                 TextWrapping="Wrap"                    
-                                 VerticalAlignment="Top"
-                                 Width="250"
-                                 FontSize="20"/>
-                        <TextBlock Grid.Row="2" Grid.Column="0"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Bottom" 
-                                    Margin="20, 50"
-                                    Text="Введіть дату останнього СР-2:"
-                                    FontSize="20"/>
-                        <DatePicker Grid.Row="2" Grid.Column="0"
-                                    Name="NewTrolleybusLastSr2DatePicker"
-                                    Width="200"
-                                    Margin="50, 50"
-                                    VerticalAlignment="Bottom"
-                                    HorizontalAlignment="Right"/>
-                        <TextBlock Grid.Row="3" Grid.Column="0"
-                                   HorizontalAlignment="Left"
-                                   VerticalAlignment="Top" 
-                                   Margin="20, 22"
-                                   Text="Введіть загальний пробіг:"
-                                   FontSize="20"/>
-                        <TextBox Grid.Row="3" Grid.Column="0"
-                                 Name="NewTrolleybusMileageGeneralTextbox"
-                                 HorizontalAlignment="Right" 
-                                 Margin="50, 20" 
-                                 TextWrapping="Wrap"                    
-                                 VerticalAlignment="Top"
-                                 Width="250"
-                                 FontSize="20"/>
-                        <TextBlock Grid.Row="4" Grid.Column="0"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Top" 
-                                   Margin="20, 0"
-                                   Text="* - обов'язково для введення"
-                                   FontSize="18"
-                                   TextWrapping="Wrap"
-                                   Foreground="Red"/>
-                        <TextBlock Grid.Row="4" Grid.Column="0"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Top" 
-                                   Margin="20, 50"
-                                   Text="При заповненні пробігів заповнювати всі поля! 
-                                    (інакше зміни не будуть збережені)"
-                                   FontSize="18"
-                                   Width="400"
-                                   TextWrapping="Wrap"
-                                   Foreground="Red"/>
+                            </StackPanel>
 
-                    </Grid>
+                            <Button Grid.Row="2"
+                        Width="220"
+                        Height="44"
+                        HorizontalAlignment="Center"
+                        Margin="0,16,0,0"
+                        Style="{StaticResource PrimaryButton}"
+                        Content="Додати тролейбус"
+                        Click="NewTrolleybusAddButton_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- RIGHT -->
+                    <Border Grid.Column="1"
+                Style="{StaticResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Пробіги та обслуговування"
+                           Style="{StaticResource TitleText}"/>
+
+                            <StackPanel Grid.Row="1">
+
+                                <!-- ВСІ ПОЛЯ ПРАВОРУЧ -->
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Пробіг за місяць:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <TextBox Grid.Column="1"
+                                 Width="150"
+                                 HorizontalAlignment="Right"
+                                 Name="NewTrolleybusMileagePerMonthTextbox"/>
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Пробіг між ТО-2:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <TextBox Grid.Column="1"
+                                 Width="150"
+                                 HorizontalAlignment="Right"
+                                 Name="NewTrolleybusMileagePerTo2Textbox"/>
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Дата останнього ТО-2:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <DatePicker Grid.Column="1"
+                                    Width="150"
+                                    HorizontalAlignment="Right"
+                                    Name="NewTrolleybusLastTo2DatePicker"/>
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Пробіг між СР-2:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <TextBox Grid.Column="1"
+                                 Width="150"
+                                 HorizontalAlignment="Right"
+                                 Name="NewTrolleybusMileagePerSr2Textbox"/>
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Дата останнього СР-2:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <DatePicker Grid.Column="1"
+                                    Width="150"
+                                    HorizontalAlignment="Right"
+                                    Name="NewTrolleybusLastSr2DatePicker"/>
+                                </Grid>
+
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Загальний пробіг:"
+                                   Style="{StaticResource FormLabel}"/>
+
+                                    <TextBox Grid.Column="1"
+                                 Width="150"
+                                 HorizontalAlignment="Right"
+                                 Name="NewTrolleybusMileageGeneralTextbox"/>
+                                </Grid>
+
+                            </StackPanel>
+
+                            <Border Grid.Row="2"
+                        Background="#FEE2E2"
+                        CornerRadius="8"
+                        Padding="12"
+                        Margin="0,16,0,0">
+                                <TextBlock Foreground="#B91C1C"
+                               TextWrapping="Wrap"
+                               Text="* — обовʼязково для введення. При заповненні пробігів заповнювати всі поля."/>
+                            </Border>
+
+                        </Grid>
+                    </Border>
                 </Grid>
             </TabItem>
+
+
+
+
+
             <TabItem Header="Інфо та редагування" FontSize="18">
                 <Grid Background="#FFE5E5E5">
                     <Grid.ColumnDefinitions>

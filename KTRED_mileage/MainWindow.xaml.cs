@@ -111,89 +111,28 @@ namespace KTRED_mileage
             }
             return true;
         }
-
-        private async void NewTrolleybusAddButton_Click(object sender, RoutedEventArgs e)
+        private bool IsAnyMileageFilled()
         {
+            return !string.IsNullOrWhiteSpace(NewTrolleybusMileagePerMonthTextbox.Text)
+                || !string.IsNullOrWhiteSpace(NewTrolleybusMileagePerTo2Textbox.Text)
+                || !string.IsNullOrWhiteSpace(NewTrolleybusMileagePerSr2Textbox.Text)
+                || !string.IsNullOrWhiteSpace(NewTrolleybusMileageGeneralTextbox.Text)
+                || NewTrolleybusLastTo2DatePicker.SelectedDate != null
+                || NewTrolleybusLastSr2DatePicker.SelectedDate != null;
+        }
 
-            string tailNumber = NewTrolleybusTailNumberTextbox.Text.Trim();
-            string inventoryNumber = NewTrolleybusInventoryNumberTextbox.Text.Trim();
+        private bool IsAllMileageFilled()
+        {
+            return !string.IsNullOrWhiteSpace(NewTrolleybusMileagePerMonthTextbox.Text)
+                && !string.IsNullOrWhiteSpace(NewTrolleybusMileagePerTo2Textbox.Text)
+                && !string.IsNullOrWhiteSpace(NewTrolleybusMileagePerSr2Textbox.Text)
+                && !string.IsNullOrWhiteSpace(NewTrolleybusMileageGeneralTextbox.Text)
+                && NewTrolleybusLastTo2DatePicker.SelectedDate != null
+                && NewTrolleybusLastSr2DatePicker.SelectedDate != null;
+        }
 
-            if (!IsTailNumberUnique(tailNumber))
-            {
-                NewTrolleybusTailNumberTextbox.Foreground = new SolidColorBrush(Colors.Red);
-                return;
-            }
-            if (!IsInventoryNumberUnique(inventoryNumber))
-            {
-                NewTrolleybusInventoryNumberTextbox.Foreground = new SolidColorBrush(Colors.Red);
-                return;
-            }
-            if (NewTrolleybusTypeComboBox.SelectedValue != null)
-            {
-                type = NewTrolleybusTypeComboBox.SelectedValue.ToString()!;
-            }
-            bool mileagePresence = NewTrolleybusMileagePerMonthTextbox.Text.Trim() != null &&
-                NewTrolleybusMileagePerTo2Textbox.Text.Trim() != null &&
-                NewTrolleybusMileagePerSr2Textbox.Text.Trim() != null &&
-                NewTrolleybusMileageGeneralTextbox.Text.Trim() != null &&
-                NewTrolleybusLastTo2DatePicker.SelectedDate != null &&
-                NewTrolleybusLastSr2DatePicker.SelectedDate != null;
-
-            if (NewTrolleybusStartDatePicker.SelectedDate is not null &&
-                !string.IsNullOrEmpty(tailNumber) &&
-                !string.IsNullOrEmpty(inventoryNumber) && tailNumber.Length == 4)
-            {
-                if (mileagePresence)
-                {
-                    Trolleybus trolleybus = new Trolleybus(
-                                    Convert.ToInt16(tailNumber),
-                                    inventoryNumber,
-                                    NewTrolleybusStartDatePicker.SelectedDate.Value.ToLocalTime(),
-                                    Convert.ToDouble(NewTrolleybusMileagePerMonthTextbox.Text.Trim().Replace('.', ',')),
-                                    Convert.ToDouble(NewTrolleybusMileagePerTo2Textbox.Text.Trim().Replace('.', ',')),
-                                    Convert.ToDouble(NewTrolleybusMileagePerSr2Textbox.Text.Trim().Replace('.', ',')),
-                                    Convert.ToDouble(NewTrolleybusMileageGeneralTextbox.Text.Trim().Replace('.', ',')),
-                                    NewTrolleybusLastTo2DatePicker.SelectedDate!.Value.ToLocalTime(),
-                                    NewTrolleybusLastSr2DatePicker.SelectedDate!.Value.ToLocalTime(),
-                                    type);
-                    Trolleybuses.Add(trolleybus);
-                    await _dbContext.Trolleybuses.InsertOneAsync(trolleybus);
-                    if (DataContext is MainViewModel viewModel)
-                    {
-                        await viewModel.LoadTrolleybusesNumbersAsync();
-                    }
-                    MessageBox.Show(
-                       $"Тролейбус борт.№{trolleybus.tailNumber} типу {trolleybus.type}\n" +
-                       $"Інв.№{trolleybus.inventoryNumber}\n" +
-                       $"Дата введення в експлуатацію: {trolleybus.startDate}\n" +
-                       $"Пробіги додано. \nДля перевірки використовуйте вкладку \"Інфо та редагування\".",
-                       "Тролейбус успішно додано!",
-                       MessageBoxButton.OK,
-                       MessageBoxImage.Information
-                       );
-                }
-                else
-                {
-                    Trolleybus trolleybus = new Trolleybus(
-                    Convert.ToInt16(tailNumber), inventoryNumber, NewTrolleybusStartDatePicker.SelectedDate.Value, type);
-                    Trolleybuses.Add(trolleybus);
-                    await _dbContext.Trolleybuses.InsertOneAsync(trolleybus);
-                    if (DataContext is MainViewModel viewModel)
-                    {
-                        await viewModel.LoadTrolleybusesNumbersAsync();
-                    }
-                    MessageBox.Show(
-                      $"Тролейбус борт.№{trolleybus.tailNumber} типу {trolleybus.type}\n" +
-                      $"Інв.№{trolleybus.inventoryNumber}\n" +
-                      $"Дата введення в експлуатацію: {trolleybus.startDate}\n" +
-                      $"Пробіги НЕ внесені! \nДля перевірки та внесення пробігів використовуйте вкладку \"Інфо та редагування\".",
-                      "Тролейбус успішно додано!",
-                      MessageBoxButton.OK,
-                      MessageBoxImage.Information
-                      );
-                }
-
-            }
+        private void ClearAllFields()
+        {
             NewTrolleybusTailNumberTextbox.Text = "";
             NewTrolleybusInventoryNumberTextbox.Text = "";
             NewTrolleybusStartDatePicker.SelectedDate = null;
@@ -203,9 +142,105 @@ namespace KTRED_mileage
             NewTrolleybusMileagePerTo2Textbox.Text = "";
             NewTrolleybusMileagePerSr2Textbox.Text = "";
             NewTrolleybusMileageGeneralTextbox.Text = "";
-
-
         }
+        private async void NewTrolleybusAddButton_Click(object sender, RoutedEventArgs e)
+        {
+            string tailNumber = NewTrolleybusTailNumberTextbox.Text.Trim();
+            string inventoryNumber = NewTrolleybusInventoryNumberTextbox.Text.Trim();
+
+            if (NewTrolleybusTypeComboBox.SelectedValue != null)
+                type = NewTrolleybusTypeComboBox.SelectedValue.ToString()!;
+
+            bool baseFieldsInvalid =
+                string.IsNullOrWhiteSpace(tailNumber)
+                || string.IsNullOrWhiteSpace(inventoryNumber)
+                || tailNumber.Length != 4
+                || NewTrolleybusStartDatePicker.SelectedDate == null;
+
+            bool anyMileageFilled = IsAnyMileageFilled();
+            bool allMileageFilled = IsAllMileageFilled();
+
+            // ❗ ОДИН БЛОК ВАЛІДАЦІЇ
+            if (baseFieldsInvalid || (anyMileageFilled && !allMileageFilled))
+            {
+                var result = MessageBox.Show(
+                    "Ви заповнили не всі необхідні поля!\nПоля будуть очищені!",
+                    "Некоректне заповнення",
+                    MessageBoxButton.OKCancel,
+                    MessageBoxImage.Warning);
+
+                if (result == MessageBoxResult.OK)
+                    ClearAllFields();
+
+                return;
+            }
+
+            // ❗ перевірка унікальності — ТІЛЬКИ ПІСЛЯ базової валідації
+            if (!IsTailNumberUnique(tailNumber))
+            {
+                NewTrolleybusTailNumberTextbox.Foreground = new SolidColorBrush(Colors.Red);
+                return;
+            }
+
+            if (!IsInventoryNumberUnique(inventoryNumber))
+            {
+                NewTrolleybusInventoryNumberTextbox.Foreground = new SolidColorBrush(Colors.Red);
+                return;
+            }
+
+            try
+            {
+                Trolleybus trolleybus;
+
+                if (allMileageFilled)
+                {
+                    trolleybus = new Trolleybus(
+                        Convert.ToInt16(tailNumber),
+                        inventoryNumber,
+                        NewTrolleybusStartDatePicker.SelectedDate!.Value.ToLocalTime(),
+                        Convert.ToDouble(NewTrolleybusMileagePerMonthTextbox.Text.Replace('.', ',')),
+                        Convert.ToDouble(NewTrolleybusMileagePerTo2Textbox.Text.Replace('.', ',')),
+                        Convert.ToDouble(NewTrolleybusMileagePerSr2Textbox.Text.Replace('.', ',')),
+                        Convert.ToDouble(NewTrolleybusMileageGeneralTextbox.Text.Replace('.', ',')),
+                        NewTrolleybusLastTo2DatePicker.SelectedDate!.Value.ToLocalTime(),
+                        NewTrolleybusLastSr2DatePicker.SelectedDate!.Value.ToLocalTime(),
+                        type);
+                }
+                else
+                {
+                    trolleybus = new Trolleybus(
+                        Convert.ToInt16(tailNumber),
+                        inventoryNumber,
+                        NewTrolleybusStartDatePicker.SelectedDate!.Value,
+                        type);
+                }
+
+                Trolleybuses.Add(trolleybus);
+                await _dbContext.Trolleybuses.InsertOneAsync(trolleybus);
+
+                if (DataContext is MainViewModel vm)
+                    await vm.LoadTrolleybusesNumbersAsync();
+
+                MessageBox.Show(
+                    "Тролейбус успішно додано.",
+                    "Успіх",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                ClearAllFields();
+            }
+            catch (FormatException)
+            {
+                MessageBox.Show(
+                    "Пробіги повинні бути числовими значеннями.",
+                    "Помилка формату",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+
+
         public Trolleybus FindTrolleybus(int tailNumber)
         {
             var trolleybus = Trolleybuses.First(tb => tb.tailNumber == tailNumber);
