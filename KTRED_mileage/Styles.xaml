@@ -240,7 +240,6 @@
             </Setter.Value>
         </Setter>
     </Style>
-
     <Style TargetType="DatePicker">
         <Setter Property="Height" Value="36"/>
         <Setter Property="BorderThickness" Value="1"/>

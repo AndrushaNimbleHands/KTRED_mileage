@@ -159,8 +159,6 @@ namespace KTRED_mileage
 
             bool anyMileageFilled = IsAnyMileageFilled();
             bool allMileageFilled = IsAllMileageFilled();
-
-            // ❗ ОДИН БЛОК ВАЛІДАЦІЇ
             if (baseFieldsInvalid || (anyMileageFilled && !allMileageFilled))
             {
                 var result = MessageBox.Show(
@@ -174,8 +172,6 @@ namespace KTRED_mileage
 
                 return;
             }
-
-            // ❗ перевірка унікальності — ТІЛЬКИ ПІСЛЯ базової валідації
             if (!IsTailNumberUnique(tailNumber))
             {
                 NewTrolleybusTailNumberTextbox.Foreground = new SolidColorBrush(Colors.Red);

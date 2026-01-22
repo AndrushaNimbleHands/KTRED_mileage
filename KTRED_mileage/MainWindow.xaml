@@ -1432,76 +1432,109 @@ IsReadOnly="True"/>
                 </Grid>
             </TabItem>
             <TabItem Header="Типи тролейбусів" FontSize="18">
-                <Grid Background="#FFE5E5E5">
+                <Grid Margin="24">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition></ColumnDefinition>
-                        <ColumnDefinition></ColumnDefinition>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition></RowDefinition>
-                        <RowDefinition></RowDefinition>
-                        <RowDefinition></RowDefinition>
-                        <RowDefinition></RowDefinition>
-                    </Grid.RowDefinitions>
-                    <TextBlock Grid.Column="0" Grid.Row="0"
-                               Width="300"
-                               TextWrapping="Wrap"
-                               FontSize="22"
-                               Text="Введіть назву для нового типу:"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Left"
-                               Margin="50, 20"/>
-                    <TextBox Grid.Column="0" Grid.Row="0"
-                             x:Name="NewTypeTextbox" 
-                             Width="300"
-                             FontSize="18"
-                             Height="50"
-                             VerticalContentAlignment="Center"
-                             VerticalAlignment="Center"
-                             HorizontalAlignment="Right"
-                             Margin="50, 20"/>
-                    <Button Grid.Column="0" Grid.Row="0"
-                            Name="TypeAddButton"
-                            Content="Додати тип" 
-                            Width="150"
-                            Height="50"
-                            VerticalAlignment="Bottom"
-                            HorizontalAlignment="Right"
-                            Margin="50, 10"
-                            Click="TypeAddButton_Click"/>
-                    <!--<TextBlock Grid.Column="0" Grid.Row="1"
-                               Width="300"
-                               TextWrapping="Wrap"
-                               FontSize="22"
-                               Text="Оберіть тип для видалення:"
-                               VerticalAlignment="Center"
-                               HorizontalAlignment="Left"
-                               Margin="50, 20"/>
-                    <ComboBox Grid.Column="0" Grid.Row="1"
-                              x:Name="TypeComboBox"
-                              ItemsSource="{Binding TrolleybusTypes}"
-                              DisplayMemberPath="typeName"
-                              SelectedValuePath="id"
-                              SelectedItem="{Binding SelectedTrolleybusType}"
-                              Text="{Binding SearchType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsTextSearchEnabled="False"
-                              IsEditable="True"
-                              Width="200"
-                              FontSize="18"
-                              HorizontalAlignment="Right"
-                              VerticalAlignment="Center" 
-                              Margin="50, 20"/>
-                    <Button Grid.Column="0" Grid.Row="1"
-                            Name="TypeDeleteButton"
-                            Content="Видалити тип" 
-                            Width="150"
-                            Height="50"
-                            VerticalAlignment="Bottom"
-                            HorizontalAlignment="Right"
-                            Margin="50, 10"
-                            Click="TypeDeleteButton_Click"/>-->
+                    <Border Grid.Column="0"
+                            Style="{StaticResource Card}"
+                            Margin="0,0,16,0">
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock
+                                Grid.Row="0"
+                                Text="Новий тип тролейбуса"
+                                Style="{StaticResource TitleText}"/>
+                            <Grid Grid.Row="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                        Grid.Row="0"
+                                        Grid.Column="0"
+                                        Text="Назва типу:"
+                                        Style="{StaticResource FormLabel}"
+                                        Margin="0,0,12,0"/>
+
+                                <TextBox
+                                        Grid.Row="0"
+                                        Grid.Column="1"
+                                        x:Name="NewTypeTextbox"
+                                        FontSize="18"
+                                        Height="40"
+                                        VerticalContentAlignment="Center"/>
+                                <Button
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Name="TypeAddButton"
+                                        Content="Додати тип"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Width="160"
+                                        Height="40"
+                                        HorizontalAlignment="Right"
+                                        Margin="0,12,0,0"
+                                        Click="TypeAddButton_Click"/>
+                            </Grid>
+
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock
+                                            Grid.Row="0"
+                                            Text="Поточні типи тролейбусів"
+                                            Style="{StaticResource TitleText}"/>
+
+                            <Border
+                                            Grid.Row="1"
+                                            BorderBrush="{StaticResource BorderSoft}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="8">
+
+                                <ListBox
+                                                ItemsSource="{Binding TrolleybusTypeNames}"
+                                                FontSize="18"
+                                                BorderThickness="0"
+                                                Background="Transparent"
+                                                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                MaxHeight="320">
+
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock
+                                                Text="{Binding}"
+                                                Margin="0,6"/>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+
+                                </ListBox>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+
                 </Grid>
             </TabItem>
+
         </TabControl>
 
 
