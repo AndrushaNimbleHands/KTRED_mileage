@@ -24,6 +24,7 @@
 
     <Style TargetType="ScrollBar">
         <Setter Property="Width" Value="14"/>
+        <Setter Property="Orientation" Value="Vertical"/>
         <Setter Property="Background" Value="{StaticResource ScrollTrackBg}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -35,16 +36,18 @@
                             <RowDefinition Height="18"/>
                         </Grid.RowDefinitions>
                         <RepeatButton Grid.Row="0"
-                                  Background="{StaticResource ScrollArrowBg}"
-                                  BorderThickness="0"
-                                  Foreground="{StaticResource ScrollArrowFg}"
-                                  Content="▲"
-                                  FontSize="9"/>
+                                      Background="{StaticResource ScrollArrowBg}"
+                                      BorderThickness="0"
+                                      Foreground="{StaticResource ScrollArrowFg}"
+                                      Content="▲"
+                                      FontSize="9"
+                                      Command="ScrollBar.LineUpCommand"
+                                      CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
                         <Border Grid.Row="1"
                             Background="{StaticResource ScrollTrackBg}"
                             CornerRadius="6"
                             Margin="2">
-                            <Track Name="PART_Track">
+                            <Track Name="PART_Track" IsDirectionReversed="True">
                                 <Track.Thumb>
                                     <Thumb>
                                         <Thumb.Template>
@@ -72,11 +75,13 @@
                             </Track>
                         </Border>
                         <RepeatButton Grid.Row="2"
-                                  Background="{StaticResource ScrollArrowBg}"
-                                  BorderThickness="0"
-                                  Foreground="{StaticResource ScrollArrowFg}"
-                                  Content="▼"
-                                  FontSize="9"/>
+                                      Background="{StaticResource ScrollArrowBg}"
+                                      BorderThickness="0"
+                                      Foreground="{StaticResource ScrollArrowFg}"
+                                      Content="▼"
+                                      FontSize="9"
+                                      Command="ScrollBar.LineDownCommand"
+                                      CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
