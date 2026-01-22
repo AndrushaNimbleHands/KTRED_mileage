@@ -312,21 +312,24 @@ namespace KTRED_mileage
             var info = TrolleybusInfoToContext();
             if (info != null)
             {
-                EditTrolleybusInfoTextbox.Visibility = Visibility.Visible;
+                EditTrolleybusInfoPanel.DataContext = info;
+                EditTrolleybusInfoPanel.Visibility = Visibility.Visible;
+
                 EditTrolleybusAllowEditingButton.Visibility = Visibility.Visible;
                 EditTrolleybusDeleteButton.Visibility = Visibility.Visible;
             }
             else
             {
+                EditTrolleybusInfoPanel.Visibility = Visibility.Collapsed;
                 EditTrolleybusAllowEditingButton.Visibility = Visibility.Collapsed;
                 EditTrolleybusDeleteButton.Visibility = Visibility.Collapsed;
             }
+
         }
 
         private void EditTrolleybusAllowEditingButton_Click(object sender, RoutedEventArgs e)
         {
             EditingGrid.Visibility = Visibility.Visible;
-            EditSplitter.Visibility = Visibility.Visible;
         }
 
         private async void EditTrolleybusSaveButton_Click(object sender, RoutedEventArgs e)
@@ -434,12 +437,11 @@ namespace KTRED_mileage
                            MessageBoxButton.OK,
                            MessageBoxImage.Information
                            );
-                //EditTrolleybusInfoTextbox.Text = info;
+                EditTrolleybusInfoPanel.DataContext = info;
                 EditingGrid.Visibility = Visibility.Hidden;
                 EditTrolleybusDeleteButton.Visibility = Visibility.Hidden;
-                EditTrolleybusInfoTextbox.Visibility = Visibility.Hidden;
+                EditTrolleybusInfoPanel.Visibility = Visibility.Hidden;
                 EditTrolleybusAllowEditingButton.Visibility = Visibility.Hidden;
-                EditSplitter.Visibility = Visibility.Hidden;
 
                 if (DataContext is MainViewModel viewModel)
                 {
@@ -463,11 +465,9 @@ namespace KTRED_mileage
         private void EditTrolleybusExitButton_Click(object sender, RoutedEventArgs e)
         {
             EditingGrid.Visibility = Visibility.Collapsed;
-            EditTrolleybusInfoTextbox.Visibility = Visibility.Collapsed;
+            EditTrolleybusInfoPanel.Visibility = Visibility.Collapsed;
             EditTrolleybusAllowEditingButton.Visibility = Visibility.Collapsed;
             EditTrolleybusDeleteButton.Visibility = Visibility.Collapsed;
-            EditSplitter.Visibility = Visibility.Hidden;
-
         }
 
         private async void EditTrolleybusDeleteButton_Click(object sender, RoutedEventArgs e)
@@ -498,7 +498,7 @@ namespace KTRED_mileage
 
                         EditingGrid.Visibility = Visibility.Hidden;
                         EditTrolleybusDeleteButton.Visibility = Visibility.Hidden;
-                        EditTrolleybusInfoTextbox.Visibility = Visibility.Hidden;
+                        EditTrolleybusInfoPanel.Visibility = Visibility.Hidden;
                         EditTrolleybusAllowEditingButton.Visibility = Visibility.Hidden;
 
                         if (DataContext is MainViewModel viewModel)
@@ -994,6 +994,21 @@ namespace KTRED_mileage
                 e.Handled = true;
             }
         }
+
+        private void EditTrolleybusChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (EditTrolleybusChooseTrolleybusOkButton.IsEnabled)
+                {
+                    EditTrolleybusChooseTrolleybusOkButton.RaiseEvent(
+                        new RoutedEventArgs(Button.ClickEvent));
+                }
+
+                e.Handled = true;
+            }
+        }
+
 
         private async void MarkTo2Button_Click(object sender, RoutedEventArgs e)
         {
