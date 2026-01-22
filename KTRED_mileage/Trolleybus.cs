@@ -38,6 +38,8 @@ namespace KTRED_mileage
         public double generalMileage { get; set; }
         [BsonElement("nextMonthTo2")]
         public bool nextMonthTo2 { get; set; }
+        [BsonElement("inRepair")]
+        public bool inRepair { get; set; }
         
         public Trolleybus()
         {
@@ -57,6 +59,7 @@ namespace KTRED_mileage
             generalMileage = 0;
             lastEditDate = DateTime.Now;
             nextMonthTo2 = false;
+            inRepair = false;
         }
 
         public Trolleybus(int tailNumber, 
@@ -82,6 +85,7 @@ namespace KTRED_mileage
             this.lastTo2Date = lastTo2Date;
             this.lastSr2Date = lastSr2Date;
             nextMonthTo2 = false;
+            inRepair = false;
         }
     }
 }

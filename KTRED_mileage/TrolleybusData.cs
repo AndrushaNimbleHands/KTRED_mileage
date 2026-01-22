@@ -17,6 +17,7 @@ namespace KTRED_mileage
         public double sr2Mileage { get; set; }
         public double generalMileage { get; set; }
         public bool nextMonthTo2 {  get; set; }
+        public bool inRepair {  get; set; }
         public DateTime lastTo2Date { get; set; }
       }
 }

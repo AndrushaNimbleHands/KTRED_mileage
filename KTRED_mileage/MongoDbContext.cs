@@ -1,10 +1,12 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using MongoDB.Driver.Core.Configuration;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MongoDB.Bson;
-using MongoDB.Driver;
 
 namespace KTRED_mileage
 {
@@ -39,6 +41,7 @@ namespace KTRED_mileage
             trolleybuses = trolleybuses.OrderBy(t => t.tailNumber).ToList();
             return trolleybuses.ConvertAll(tb => tb.tailNumber);
         }
+
 
     }
 }

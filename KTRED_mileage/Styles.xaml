@@ -347,6 +347,50 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
     </Style>
+    <Style x:Key="ModernRadioButton" TargetType="RadioButton">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border
+                        Width="18"
+                        Height="18"
+                        CornerRadius="9"
+                        BorderThickness="2"
+                        BorderBrush="{StaticResource BorderStrong}"
+                        Background="Transparent"
+                        VerticalAlignment="Center">
+                            <Ellipse
+                            x:Name="Dot"
+                            Width="8"
+                            Height="8"
+                            Fill="{StaticResource Accent}"
+                            Visibility="Collapsed"/>
+                        </Border>
+
+                        <TextBlock
+                        Text="{TemplateBinding Content}"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource AccentHover}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
 
 </ResourceDictionary>

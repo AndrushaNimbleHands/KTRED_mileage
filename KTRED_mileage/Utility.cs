@@ -62,6 +62,7 @@ namespace KTRED_mileage
                     sr2Mileage = tr.sr2Mileage,
                     generalMileage = tr.generalMileage,
                     nextMonthTo2 = tr.nextMonthTo2,
+                    inRepair = tr.inRepair,
                     lastTo2Date = tr.lastTo2Date
                 };
                 trolleybusCollection.Add(trolleybus);
@@ -72,7 +73,7 @@ namespace KTRED_mileage
             var temp = new ObservableCollection<TrolleybusData> (trolleybusCollection);
             foreach (var tr in temp)
             {
-                if (tr.to2Mileage < 16000 || tr.nextMonthTo2 == true)
+                if (tr.to2Mileage < 16000 || tr.nextMonthTo2 == true || tr.inRepair == true)
                 {
                     trolleybusCollection.RemoveAt(trolleybusCollection.IndexOf(tr));
                 }

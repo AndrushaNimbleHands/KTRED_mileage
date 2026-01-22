@@ -419,6 +419,7 @@ IsReadOnly="True"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="Дата останнього ТО-2:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
                                     <TextBlock Text="{Binding LastTo2Date}" Grid.Row="0" Grid.Column="1"/>
@@ -428,6 +429,9 @@ IsReadOnly="True"/>
 
                                     <TextBlock Text="ТО-2 наступного місяця:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
                                     <TextBlock Text="{Binding NextMonthTo2}" Grid.Row="2" Grid.Column="1"/>
+
+                                    <TextBlock Text="В ремонті (або очікуванні):" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
+                                    <TextBlock Text="{Binding InRepair}" Grid.Row="3" Grid.Column="1"/>
                                 </Grid>
 
                                 <TextBlock
@@ -919,6 +923,7 @@ IsReadOnly="True"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
 
                                     <TextBlock Text="Дата останнього ТО-2:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
@@ -929,6 +934,9 @@ IsReadOnly="True"/>
 
                                     <TextBlock Text="ТО-2 наступного місяця:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
                                     <TextBlock Text="{Binding NextMonthTo2}" Grid.Row="2" Grid.Column="1"/>
+                                    
+                                    <TextBlock Text="В ремонті (або очікуванні):" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
+                                    <TextBlock Text="{Binding InRepair}" Grid.Row="3" Grid.Column="1"/>
                                 </Grid>
 
                                 <TextBlock
@@ -985,9 +993,9 @@ IsReadOnly="True"/>
                         </Grid>
                     </Border>
                     <Border Grid.Column="1"
-                                                Style="{StaticResource Card}"
-                                                Name="EditingGrid"
-                                                Visibility="Collapsed">
+                            Style="{StaticResource Card}"
+                            Name="EditingGrid"
+                            Visibility="Collapsed">
 
                         <Grid>
                             <Grid.RowDefinitions>
@@ -1082,25 +1090,58 @@ IsReadOnly="True"/>
                                  Width="150"
                                  HorizontalAlignment="Right"/>
                                 </Grid>
+                                <Grid Style="{StaticResource FormGrid}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                            Text="Пройдено ТО-2:"
+                                            Style="{StaticResource FormLabel}"
+                                            VerticalAlignment="Center"/>
+
+                                    <RadioButton x:Name="To2PassedYesRadio"
+                                            Grid.Column="1"
+                                            Content="Так"
+                                            GroupName="To2Passed"
+                                            Style="{StaticResource ModernRadioButton}"
+                                            Margin="0,0,20,0"/>
+
+                                    <RadioButton x:Name="To2PassedNoRadio"
+                                            Grid.Column="2"
+                                            Content="Ні"
+                                            GroupName="To2Passed"
+                                            Style="{StaticResource ModernRadioButton}"/>
+                                </Grid>
 
                                 <Grid Style="{StaticResource FormGrid}">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Text="Пройдено ТО-2:"
-                                   Style="{StaticResource FormLabel}"/>
+                                    <TextBlock
+                                            Text="Ремонт (або очікування):"
+                                            Style="{StaticResource FormLabel}"
+                                            VerticalAlignment="Center"/>
 
-                                    <CheckBox Grid.Column="1"
-                                  Name="To2PassedCheckBox"
-                                  VerticalAlignment="Center">
-                                        <CheckBox.LayoutTransform>
-                                            <ScaleTransform ScaleX="1.6" ScaleY="1.6"/>
-                                        </CheckBox.LayoutTransform>
-                                    </CheckBox>
+                                    <RadioButton x:Name="InRepairYesRadio"
+                                            Grid.Column="1"
+                                            Content="Так"
+                                            GroupName="InRepair"
+                                            Style="{StaticResource ModernRadioButton}"
+                                            Margin="0,0,20,0"/>
+
+                                    <RadioButton x:Name="InRepairNoRadio"
+                                            Grid.Column="2"
+                                            Content="Ні"
+                                            GroupName="InRepair"
+                                            Style="{StaticResource ModernRadioButton}"/>
                                 </Grid>
-
+                                
                                 <Grid Style="{StaticResource FormGrid}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>

@@ -564,8 +564,6 @@ public class ExcelUtility
             using (var workbook = new XLWorkbook())
             {
                 var worksheet = workbook.Worksheets.Add("ТО-2");
-
-                // Заголовки
                 worksheet.Cell(1, 1).Value = "№ з/п";
                 worksheet.Cell(1, 2).Value = "Борт.№";
                 worksheet.Cell(1, 3).Value = "Тип";

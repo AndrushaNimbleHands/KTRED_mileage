@@ -1,4 +1,13 @@
-﻿using System.Collections.ObjectModel;
+﻿using ClosedXML.Excel;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using KTRED_mileage;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using MongoDB.Driver.Core.Configuration;
+using SharpCompress.Common;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Reflection.Metadata;
 using System.Text;
@@ -13,14 +22,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Xml.Linq;
-using ClosedXML.Excel;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using KTRED_mileage;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Win32;
-using MongoDB.Bson;
-using MongoDB.Driver;
-using SharpCompress.Common;
 using static KTRED_mileage.Utility;
 
 namespace KTRED_mileage
@@ -95,7 +96,6 @@ namespace KTRED_mileage
             }
             return true;
         }
-
         private bool IsInventoryNumberUnique(string inventoryNumber)
         {
             if (!string.IsNullOrEmpty(inventoryNumber) && Trolleybuses.Any(tb => tb.inventoryNumber == inventoryNumber))
@@ -120,7 +120,6 @@ namespace KTRED_mileage
                 || NewTrolleybusLastTo2DatePicker.SelectedDate != null
                 || NewTrolleybusLastSr2DatePicker.SelectedDate != null;
         }
-
         private bool IsAllMileageFilled()
         {
             return !string.IsNullOrWhiteSpace(NewTrolleybusMileagePerMonthTextbox.Text)
@@ -130,7 +129,6 @@ namespace KTRED_mileage
                 && NewTrolleybusLastTo2DatePicker.SelectedDate != null
                 && NewTrolleybusLastSr2DatePicker.SelectedDate != null;
         }
-
         private void ClearAllFields()
         {
             NewTrolleybusTailNumberTextbox.Text = "";
@@ -234,9 +232,6 @@ namespace KTRED_mileage
                     MessageBoxImage.Error);
             }
         }
-
-
-
         public Trolleybus FindTrolleybus(int tailNumber)
         {
             var trolleybus = Trolleybuses.First(tb => tb.tailNumber == tailNumber);
@@ -247,7 +242,6 @@ namespace KTRED_mileage
             object context = null;
             try
             {
-
                 var trolleybus = EditTrolleybusChooseTrolleybusCombobox.SelectedItem != null  ?
                      FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.SelectedItem)) :
                      FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.Text));
@@ -258,6 +252,7 @@ namespace KTRED_mileage
                     Type = trolleybus.type,
                     StartDate = trolleybus.startDate.ToLocalTime().ToString("dd.MM.yyyy"),
                     NextMonthTo2 = trolleybus.nextMonthTo2 ? "Так" : "Ні",
+                    InRepair = trolleybus.inRepair ? "Так" : "Ні",
                     MonthMileage = $"{trolleybus.monthMileage} км",
                     To2Mileage = $"{trolleybus.to2Mileage} км",
                     Sr2Mileage = $"{trolleybus.sr2Mileage} км",
@@ -322,12 +317,10 @@ namespace KTRED_mileage
             }
 
         }
-
         private void EditTrolleybusAllowEditingButton_Click(object sender, RoutedEventArgs e)
         {
             EditingGrid.Visibility = Visibility.Visible;
         }
-
         private async void EditTrolleybusSaveButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -399,12 +392,18 @@ namespace KTRED_mileage
                     trolleybus.type = EditTrolleybusTypeComboBox.SelectedValue.ToString()!;
                     EditTrolleybusTypeComboBox.SelectedItem = null;
                 }
-                if (To2PassedCheckBox.IsChecked == true)
+                if (To2PassedYesRadio.IsChecked is bool to2Passed)
                 {
-                    trolleybus.nextMonthTo2 = false;
-                    To2PassedCheckBox.IsChecked = false;
+                    trolleybus.nextMonthTo2 = to2Passed;
+                    To2PassedYesRadio.IsChecked = false;
+                    To2PassedNoRadio.IsChecked = false;
                 }
-
+                if (InRepairYesRadio.IsChecked is bool inRepair)
+                {
+                    trolleybus.inRepair = inRepair;
+                    InRepairYesRadio.IsChecked = false;
+                    InRepairNoRadio.IsChecked = false;
+                }
                 var update = Builders<Trolleybus>.Update.Combine(
                     Builders<Trolleybus>.Update.Set(tb => tb.tailNumber, trolleybus.tailNumber),
                     Builders<Trolleybus>.Update.Set(tb => tb.inventoryNumber, trolleybus.inventoryNumber),
@@ -417,7 +416,8 @@ namespace KTRED_mileage
                     Builders<Trolleybus>.Update.Set(tb => tb.lastSr2Date, trolleybus.lastSr2Date),
                     Builders<Trolleybus>.Update.Set(tb => tb.lastEditDate, DateTime.Now),
                     Builders<Trolleybus>.Update.Set(tb => tb.type, trolleybus.type),
-                    Builders<Trolleybus>.Update.Set(tb => tb.nextMonthTo2, trolleybus.nextMonthTo2)
+                    Builders<Trolleybus>.Update.Set(tb => tb.nextMonthTo2, trolleybus.nextMonthTo2),
+                    Builders<Trolleybus>.Update.Set(tb => tb.inRepair, trolleybus.inRepair)
                     );
 
                 var returned = await _dbContext.Trolleybuses.FindOneAndUpdateAsync(
@@ -465,7 +465,6 @@ namespace KTRED_mileage
             EditTrolleybusAllowEditingButton.Visibility = Visibility.Collapsed;
             EditTrolleybusDeleteButton.Visibility = Visibility.Collapsed;
         }
-
         private async void EditTrolleybusDeleteButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -553,7 +552,6 @@ namespace KTRED_mileage
                 CalculatedMileageInfoTextbox.Visibility = Visibility.Hidden;
             }
         }
-
         private void AddMileageCalculateButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -583,7 +581,6 @@ namespace KTRED_mileage
             }
 
         }
-
         private async void AddMileageSaveButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -629,12 +626,10 @@ namespace KTRED_mileage
             AddMileageGrid.Visibility = Visibility.Hidden;
             AddMileageTrolleybusInfoPanel.Visibility = Visibility.Hidden;
         }
-
         private void GeneralMileageExportButton_Click(object sender, RoutedEventArgs e)
         {
             ExcelUtility.ExportToExcel(Trolleybuses, ExcelExportFileName);
         }
-
         private void GeneralMileageDisplayButton_Click(object sender, RoutedEventArgs e)
         {
 
@@ -687,7 +682,6 @@ namespace KTRED_mileage
                     MessageBoxImage.Warning);
             }
         }
-
         private async void GeneralMileageButton_Click(object sender, RoutedEventArgs e)
         {
             if (DataContext is MainViewModel viewModel)
@@ -697,7 +691,6 @@ namespace KTRED_mileage
             GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
             GeneralMileageDataGrid.Visibility = Visibility.Visible;
         }
-
         private async void ReloadButton_Click(object sender, RoutedEventArgs e)
         {
             if (DataContext is MainViewModel viewModel)
@@ -716,7 +709,6 @@ namespace KTRED_mileage
             e.Row.Header = (e.Row.GetIndex() + 1).ToString();
 
         }
-
         private async void GeneralMileageImportButton_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog openFileDialog = new OpenFileDialog();
@@ -817,7 +809,6 @@ namespace KTRED_mileage
                 Console.WriteLine($"Вибраний місяць: {selectedMonth.Content}");
             }
         }
-
         private void AddToFileYearComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (AddToFileYearComboBox.SelectedItem != null)
@@ -825,8 +816,6 @@ namespace KTRED_mileage
                 Console.WriteLine($"Вибраний рік: {AddToFileYearComboBox.SelectedItem}");
             }
         }
-
-
         private void DisplayMonthComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (AddToFileMonthComboBox.SelectedItem != null)
@@ -835,7 +824,6 @@ namespace KTRED_mileage
                 Console.WriteLine($"Вибраний місяць: {selectedMonth.Content}");
             }
         }
-
         private void DisplayYearComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (DisplayYearComboBox.SelectedItem != null)
@@ -843,7 +831,6 @@ namespace KTRED_mileage
                 Console.WriteLine($"Вибраний рік: {DisplayYearComboBox.SelectedItem}");
             }
         }
-
         private void EditTrolleybusChooseTrolleybusCombobox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (sender is ComboBox cb && cb.SelectedItem != null)
@@ -867,7 +854,6 @@ namespace KTRED_mileage
                 To2CalculateButton.IsEnabled = true;
             }
         }
-
         private async void To2CalculateButton_Click(object sender, RoutedEventArgs e)
         {
             To2DataGridTextColumnHeader.Header = ExcelUtility.GetDatefromImportingExcel(to2ChooseFilePath);
@@ -886,7 +872,6 @@ namespace KTRED_mileage
             To2DateColumn.Visibility = Visibility.Visible;
             ChooseTrolleybuses.Visibility = Visibility.Visible;
         }
-
         private async void TypeAddButton_Click(object sender, RoutedEventArgs e)
         {
             if (!string.IsNullOrWhiteSpace(NewTypeTextbox.Text))
@@ -922,13 +907,11 @@ namespace KTRED_mileage
             }
 
         }
-
         private void To2ToFileButton_Click(object sender, RoutedEventArgs e)
         {
             ExcelUtility.To2SaveToExcel(To2CalculateDatagrid.ItemsSource.Cast<TrolleybusData>().ToList(), Trolleybuses,
                 to2ExportFilePath, ExcelUtility.GetDatefromImportingExcel(to2ChooseFilePath));
         }
-
         private async void To2SaveButton_Click(object sender, RoutedEventArgs e)
         {
 
@@ -957,7 +940,6 @@ namespace KTRED_mileage
                 MessageBoxImage.Information);
 
         }
-
         private async void To2ExitButton_Click(object sender, RoutedEventArgs e)
         {
             To2SaveButton.IsEnabled = false;
@@ -976,7 +958,6 @@ namespace KTRED_mileage
 
             }
         }
-
         private void AddMileageChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
@@ -990,7 +971,6 @@ namespace KTRED_mileage
                 e.Handled = true;
             }
         }
-
         private void EditTrolleybusChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
@@ -1004,8 +984,6 @@ namespace KTRED_mileage
                 e.Handled = true;
             }
         }
-
-
         private async void MarkTo2Button_Click(object sender, RoutedEventArgs e)
         {
             if (To2CalculateDatagrid.SelectedItem is not TrolleybusData selected)
