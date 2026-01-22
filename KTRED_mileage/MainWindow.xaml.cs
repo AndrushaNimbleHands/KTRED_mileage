@@ -38,7 +38,6 @@ namespace KTRED_mileage
         private ObservableCollection<TrolleybusData> TrolleybusCollection { get; set; }
         private MongoDbContext _dbContext = new MongoDbContext();
         private MainViewModel _viewModel;
-        //private DateTime LastUpdate = Convert.ToDateTime(File.ReadAllText("lastUpdate.txt"));
         public string ExcelExportFileName = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Пробіги", $"Пробіги станом на 01.{DateTime.Now.AddMonths(0):MM}.{DateTime.Now.Year}.xlsx");
         public string ExcelExportAddingFileName = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Пробіги", "Пробіг загальний.xlsx");
         public string to2ExportFilePath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Пробіги", "Розрахунок ТО-2.xlsx");
@@ -64,12 +63,14 @@ namespace KTRED_mileage
             {
                 AddToFileYearComboBox.Items.Add(i.ToString());
                 DisplayYearComboBox.Items.Add(i.ToString());
+                AddYearMileageComboBox.Items.Add(i.ToString());
             }
 
             AddToFileMonthComboBox.SelectedIndex = DateTime.Now.Month - 1;
             AddToFileYearComboBox.SelectedItem = currentYear.ToString();
             DisplayMonthComboBox.SelectedIndex = DateTime.Now.Month - 1;
             DisplayYearComboBox.SelectedItem = currentYear.ToString();
+            AddYearMileageComboBox.SelectedItem = currentYear.ToString();
 
         }
 
@@ -831,6 +832,13 @@ namespace KTRED_mileage
                 Console.WriteLine($"Вибраний рік: {DisplayYearComboBox.SelectedItem}");
             }
         }
+        private void AddYearMileageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AddYearMileageComboBox.SelectedItem != null)
+            {
+                Console.WriteLine($"Вибраний рік: {DisplayYearComboBox.SelectedItem}");
+            }
+        }
         private void EditTrolleybusChooseTrolleybusCombobox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (sender is ComboBox cb && cb.SelectedItem != null)
@@ -1007,6 +1015,27 @@ namespace KTRED_mileage
                 await _dbContext.Trolleybuses.UpdateOneAsync(filter, update);
 
                 await _viewModel.LoadTrolleybusesAsync();
+            }
+        }
+        private async void GeneralMileageYearToFileButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (AddYearMileageComboBox.SelectedItem != null)
+            {
+                if (DataContext is MainViewModel viewModel)
+                {
+                    await viewModel.LoadTrolleybusesAsync();
+                    await viewModel.LoadTrolleybusesNumbersAsync();
+                }
+                ExcelUtility.AddYearTotalMileageColumn(ExcelExportAddingFileName,
+                    Convert.ToString(AddYearMileageComboBox.SelectedItem)!);
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Оберіть рік для підрахунку пробігу.",
+                    "Рік не обрано!",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
     }

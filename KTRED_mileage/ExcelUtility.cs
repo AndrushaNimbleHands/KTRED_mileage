@@ -112,7 +112,6 @@ public class ExcelUtility
             );
         }
     }
-
     private static void CreateNewGeneralMileageExcel(ObservableCollection<Trolleybus> trolleybuses, string filePath, XLWorkbook workbook)
     {
         IXLWorksheet worksheet = workbook.Worksheets.FirstOrDefault(ws => ws.Name == $"{DateTime.Now.Year.ToString()}")!;
@@ -296,8 +295,6 @@ public class ExcelUtility
                     int colIndex = insertPosition + i;
                     var cell = worksheet.Cell(2, colIndex);
                     cell.Value = newColumns[i];
-
-                    // Застосування стилів
                     cell.Style.Font.Bold = true;
                     cell.Style.Font.FontSize = 12;
                     cell.Style.Font.FontName = "Times New Roman";
@@ -310,12 +307,11 @@ public class ExcelUtility
                 int lastRow = trolleybuses.Count() + 2;
                 for (int row = 3; row <= lastRow; row++)
                 {
-                    int trolleybusNumber =worksheet.Cell(row, 3).GetValue<int>(); // Борт. № (Стовпець "C")
+                    int trolleybusNumber =worksheet.Cell(row, 3).GetValue<int>(); 
 
-                    // Знаходимо відповідний тролейбус у списку
                     var trolleybus = trolleybuses.FirstOrDefault(t => t.tailNumber == trolleybusNumber);
 
-                    if (trolleybus != null) // Якщо знайдено, заповнюємо клітинки
+                    if (trolleybus != null) 
                     {
                         worksheet.Cell(row, insertPosition).Value = trolleybus.monthMileage.ToString("0.0");
                         worksheet.Cell(row, insertPosition + 1).Value = trolleybus.to2Mileage.ToString("0.0");
@@ -513,6 +509,11 @@ public class ExcelUtility
                 int lastRow = worksheet.LastRowUsed()!.RowNumber();
                 int lastColumn = worksheet.LastColumnUsed()!.ColumnNumber();
 
+                foreach (var tr in trolleybusCollection)
+                {
+                    tr.monthMileage = 0;
+                }
+
                 var trolleybusList = new List<Trolleybus>();
 
                 for (int row = 6; row <= lastRow; row++) 
@@ -556,7 +557,6 @@ public class ExcelUtility
         }
             return $"Пробіг по {date}";
     }
-
     public static void To2SaveToExcel (List<TrolleybusData> trolleybusesData, ObservableCollection<Trolleybus> trolleybuses, string filePath, string header)
     {
         try
@@ -629,6 +629,165 @@ public class ExcelUtility
         }
         
     }
+    public static void AddYearTotalMileageColumn(string filePath, string year)
+    {
+        try
+        {
+            if (!File.Exists(filePath))
+            {
+                MessageBox.Show(
+                    "Файл не знайдено.",
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+                return;
+            }
+
+            using var workbook = new XLWorkbook(filePath);
+
+            var worksheet = workbook.Worksheets
+                .FirstOrDefault(ws => ws.Name == year);
+
+            if (worksheet == null)
+            {
+                MessageBox.Show(
+                    $"Аркуш за {year} рік у файлі відсутній.",
+                    "Рік не знайдено",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+                return;
+            }
+
+            int lastRow = worksheet.LastRowUsed()?.RowNumber() ?? 0;
+            if (lastRow < 3)
+            {
+                MessageBox.Show(
+                    $"На аркуші {year} року відсутні дані.",
+                    "Немає даних",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+                return;
+            }
+
+            const int baseColumns = 7;
+            const int monthBlockSize = 4;
+            const int monthsCount = 12;
+
+            bool hasAnyMileage = false;
+
+            for (int row = 3; row <= lastRow && !hasAnyMileage; row++)
+            {
+                for (int m = 0; m < monthsCount; m++)
+                {
+                    int col = baseColumns + 1 + m * monthBlockSize;
+                    var cell = worksheet.Cell(row, col);
+
+                    if (!cell.IsEmpty())
+                    {
+                        string raw = cell.GetString();
+
+                        if (double.TryParse(
+                            raw,
+                            NumberStyles.Any,
+                            CultureInfo.InvariantCulture,
+                            out double value) && value != 0)
+                        {
+                            hasAnyMileage = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!hasAnyMileage)
+            {
+                MessageBox.Show(
+                    $"За {year} рік відсутні пробіги.\nРічний підсумок не може бути сформований.",
+                    "Немає пробігів",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information
+                );
+                return;
+            }
+
+            int yearTotalCol = baseColumns + monthsCount * monthBlockSize + 1;
+
+            worksheet.Cell(2, yearTotalCol).Value = "Пробіг за рік";
+            worksheet.Cell(2, yearTotalCol).Style.Font.Bold = true;
+            worksheet.Cell(2, yearTotalCol).Style.Font.FontName = "Times New Roman";
+            worksheet.Cell(2, yearTotalCol).Style.Font.FontSize = 12;
+            worksheet.Cell(2, yearTotalCol).Style.Alignment.Horizontal =
+                XLAlignmentHorizontalValues.Center;
+            worksheet.Cell(2, yearTotalCol).Style.Alignment.Vertical =
+                XLAlignmentVerticalValues.Center;
+
+            worksheet.Column(yearTotalCol).Width = 14;
+
+            for (int row = 3; row <= lastRow; row++)
+            {
+                List<string> monthCells = new();
+
+                for (int m = 0; m < monthsCount; m++)
+                {
+                    int col = baseColumns + 1 + m * monthBlockSize;
+                    monthCells.Add(worksheet.Cell(row, col).Address.ToString());
+                }
+
+                var valueCells = monthCells.Select(addr => $"VALUE({addr})");
+
+                worksheet.Cell(row, yearTotalCol).FormulaA1 =
+                    $"SUM({string.Join(",", valueCells)})";
+
+                worksheet.Cell(row, yearTotalCol).Style.Font.FontName = "Times New Roman";
+                worksheet.Cell(row, yearTotalCol).Style.Font.FontSize = 12;
+                worksheet.Cell(row, yearTotalCol).Style.Alignment.Horizontal =
+                    XLAlignmentHorizontalValues.Center;
+            }
+
+            workbook.Save();
+
+            MessageBoxResult result = MessageBox.Show(
+                $"Річні пробіги успішно додано до файлу за {year} рік.\nВідкрити файл?",
+                "Готово",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question
+            );
+
+            if (result == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(filePath)
+                    {
+                        UseShellExecute = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(
+                        $"Не вдалося відкрити файл:\n{ex.Message}",
+                        "Помилка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error
+                    );
+                }
+            }
+        }
+        catch (IOException)
+        {
+            MessageBox.Show(
+                "Можливо файл відкритий або використовується іншою програмою.\n" +
+                "Закрийте файл та повторіть спробу.",
+                "Не вдається отримати доступ до файлу",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning
+            );
+        }
+    }
+
 
 }
 

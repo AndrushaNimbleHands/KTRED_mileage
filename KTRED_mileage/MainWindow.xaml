@@ -24,21 +24,21 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Border Grid.Column="0"
-                Style="{StaticResource Card}"
-                Margin="0,0,16,0">
+                            Style="{StaticResource Card}"
+                            Margin="0,0,16,0">
                         <StackPanel>
                             <Button Name="GeneralMileageButton"
-                        Style="{StaticResource PrimaryButton}"
-                        Height="44"
-                        Margin="0,0,0,8"
-                        Content="Загальний пробіг"
-                        Click="GeneralMileageButton_Click"/>
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="44"
+                                    Margin="0,0,0,8"
+                                    Content="Загальний пробіг"
+                                    Click="GeneralMileageButton_Click"/>
 
                             <Button Name="GeneralMileageImportButton"
-                        Style="{StaticResource SecondaryButton}"
-                        Height="44"
-                        Margin="0,0,0,8"
-                        Click="GeneralMileageImportButton_Click">
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="44"
+                                    Margin="0,0,0,8"
+                                    Click="GeneralMileageImportButton_Click">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="30"/>
@@ -63,10 +63,10 @@
                             </Button>
 
                             <Button Name="GeneralMileageExportButton"
-                        Style="{StaticResource SecondaryButton}"
-                        Height="44"
-                        Margin="0,0,0,8"
-                        Click="GeneralMileageExportButton_Click">
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="44"
+                                    Margin="0,0,0,8"
+                                    Click="GeneralMileageExportButton_Click">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="30"/>
@@ -91,18 +91,18 @@
                             </Button>
 
                             <Button Name="GeneralMileageDisplayButton"
-                        Style="{StaticResource PrimaryButton}"
-                        Height="44"
-                        Margin="0,0,0,12"
-                        Content="Вивести на екран"
-                        Click="GeneralMileageDisplayButton_Click"/>
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="44"
+                                    Margin="0,0,0,12"
+                                    Content="Вивести на екран"
+                                    Click="GeneralMileageDisplayButton_Click"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
                                 <ComboBox x:Name="DisplayMonthComboBox"
-                              Width="70"
-                              IsEditable="True"
-                              IsReadOnly="True"
-                              Margin="0,0,8,0"
-                              SelectionChanged="DisplayMonthComboBox_SelectionChanged">
+                                          Width="70"
+                                          IsEditable="True"
+                                          IsReadOnly="True"
+                                          Margin="0,0,8,0"
+                                          SelectionChanged="DisplayMonthComboBox_SelectionChanged">
                                     <ComboBoxItem Content="01" Tag="01"/>
                                     <ComboBoxItem Content="02" Tag="02"/>
                                     <ComboBoxItem Content="03" Tag="03"/>
@@ -118,26 +118,26 @@
                                 </ComboBox>
 
                                 <ComboBox x:Name="DisplayYearComboBox"
-                              Width="90"
-                              SelectionChanged="DisplayYearComboBox_SelectionChanged"
-                                IsEditable="True"
-                                IsReadOnly="True"/>
+                                          Width="90"
+                                          SelectionChanged="DisplayYearComboBox_SelectionChanged"
+                                          IsEditable="True"
+                                          IsReadOnly="True"/>
                             </StackPanel>
 
                             <Button Name="GeneralMileageAddToFileButton"
-                        Style="{StaticResource PrimaryButton}"
-                        Height="44"
-                        Margin="0,0,0,12"
-                        Content="Додати у файл"
-                        Click="GeneralMileageAddToFileButton_Click"/>
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="44"
+                                    Margin="0,0,0,12"
+                                    Content="Додати у файл"
+                                    Click="GeneralMileageAddToFileButton_Click"/>
 
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0, 0, 0, 12">
                                 <ComboBox x:Name="AddToFileMonthComboBox"
-                              Width="70"
-                              Margin="0,0,8,0"
-                              SelectionChanged="AddToFileMonthComboBox_SelectionChanged"
+                                          Width="70"
+                                          Margin="0,0,8,0"
+                                          SelectionChanged="AddToFileMonthComboBox_SelectionChanged"
                                           IsEditable="True"
-IsReadOnly="True">
+                                          IsReadOnly="True">
                                     <ComboBoxItem Content="01" Tag="01"/>
                                     <ComboBoxItem Content="02" Tag="02"/>
                                     <ComboBoxItem Content="03" Tag="03"/>
@@ -153,12 +153,26 @@ IsReadOnly="True">
                                 </ComboBox>
 
                                 <ComboBox x:Name="AddToFileYearComboBox"
-                              Width="90"
-                              SelectionChanged="AddToFileYearComboBox_SelectionChanged"
+                                          Width="90"
+                                          SelectionChanged="AddToFileYearComboBox_SelectionChanged"
                                           IsEditable="True"
-IsReadOnly="True"/>
+                                          IsReadOnly="True"/>
                             </StackPanel>
 
+                            <Button Name="GeneralMileageYearToFileButton"
+                                    Style="{StaticResource SecondaryButton}"
+                                    Height="44"
+                                    Margin="0,0,0,12"
+                                    Content="Річний пробіг"
+                                    Click="GeneralMileageYearToFileButton_Click"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+
+                                <ComboBox x:Name="AddYearMileageComboBox"
+                                          Width="90"
+                                          SelectionChanged="AddYearMileageComboBox_SelectionChanged"
+                                          IsEditable="True"
+                                          IsReadOnly="True"/>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                     <Grid Grid.Column="1">
