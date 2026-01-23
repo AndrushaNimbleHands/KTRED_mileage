@@ -64,8 +64,8 @@ namespace KTRED_mileage
             _dbContext = new MongoDbContext();
             Trolleybuses = new ObservableCollection<Trolleybus>();
 
-            //Task.Run(async () => await _dbContext.CreateCollectionIfNotExists("Trolleybuses"));
-            //Task.Run(async () => await _dbContext.CreateCollectionIfNotExists("TrolleybusTypes"));
+            Task.Run(async () => await _dbContext.CreateCollectionIfNotExists(""));
+            Task.Run(async () => await _dbContext.CreateCollectionIfNotExists("TrolleybusTypes"));
             TrolleybusNumbers = new ObservableCollection<int>();
             TrolleybusCollection = new ObservableCollection<TrolleybusData>();
             TrolleybusTypes = new ObservableCollection<TrolleybusType>();

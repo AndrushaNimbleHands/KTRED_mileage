@@ -16,8 +16,10 @@ namespace KTRED_mileage
 
        
         public IMongoCollection<TrolleybusType> TrolleybusTypes => _database.GetCollection<TrolleybusType>("TrolleybusTypes");
-        
         public IMongoCollection<Trolleybus> Trolleybuses => _database.GetCollection<Trolleybus>("Trolleybuses");
+        public IMongoCollection<JournalDay> JournalDays => _database.GetCollection<JournalDay>("JournalDays");
+        public IMongoCollection<JournalTask> JournalTasks => _database.GetCollection<JournalTask>("JournalTasks");
+
         public MongoDbContext()
         {
             var client = new MongoClient("mongodb+srv://anastasia:qwerty1!@ktred.mvtd9.mongodb.net/?retryWrites=true&w=majority&appName=KTRED"); 

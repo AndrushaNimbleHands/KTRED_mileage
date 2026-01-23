@@ -344,8 +344,86 @@
     </Style>
     <Style TargetType="DatePicker">
         <Setter Property="Height" Value="36"/>
-        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Background" Value="{StaticResource BgCard}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderStrong}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DatePicker">
+                    <Border
+                    x:Name="Border"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="8">
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="36"/>
+                            </Grid.ColumnDefinitions>
+                            <DatePickerTextBox
+                            x:Name="PART_TextBox"
+                            Grid.Column="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="10,0"
+                            VerticalContentAlignment="Center"
+                            VerticalAlignment="Center"/>
+                            <Button
+                            x:Name="PART_Button"
+                            Grid.Column="1"
+                            Focusable="False"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="{StaticResource TextSecondary}"
+                            FontFamily="Segoe MDL2 Assets"
+                            Content=""/>
+
+                            <Popup
+                            x:Name="PART_Popup"
+                            Placement="Bottom"
+                            PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                            HorizontalOffset="0"
+                            StaysOpen="False"
+                            AllowsTransparency="True"
+                            IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
+
+                                <Border
+                                Background="{StaticResource BgCard}"
+                                BorderBrush="{StaticResource BorderStrong}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="8"
+                                SnapsToDevicePixels="True">
+
+                                    <Calendar
+                                    x:Name="PART_Calendar"
+                                    SelectedDate="{Binding SelectedDate, RelativeSource={RelativeSource TemplatedParent}}"
+                                    DisplayDate="{Binding DisplayDate, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Opacity" Value="0.6"/>
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource SecondaryHoverBorder}"/>
+                        </Trigger>
+
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style x:Key="ModernRadioButton" TargetType="RadioButton">
         <Setter Property="FontSize" Value="14"/>
@@ -391,6 +469,65 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style TargetType="CheckBox">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Width="36" Height="36"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Center">
 
+                        <Border x:Name="Box"
+                            Width="24"
+                            Height="24"
+                            CornerRadius="6"
+                            BorderThickness="2"
+                            BorderBrush="{StaticResource BorderStrong}"
+                            Background="{StaticResource BgCard}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"/>
 
+                        <TextBlock x:Name="Check"
+                               Text=""
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="14"
+                               Foreground="White"
+                               Visibility="Collapsed"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box"
+                                Property="Background"
+                                Value="{StaticResource Accent}"/>
+                            <Setter TargetName="Box"
+                                Property="BorderBrush"
+                                Value="{StaticResource Accent}"/>
+                            <Setter TargetName="Check"
+                                Property="Visibility"
+                                Value="Visible"/>
+                        </Trigger>
+
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box"
+                                Property="BorderBrush"
+                                Value="{StaticResource AccentHover}"/>
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Box"
+                                Property="Opacity"
+                                Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

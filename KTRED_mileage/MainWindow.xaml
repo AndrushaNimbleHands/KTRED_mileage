@@ -1591,6 +1591,9 @@
 
                 </Grid>
             </TabItem>
+            <TabItem Header="📝 Журнал" FontSize="18">
+                <local:JournalView/>
+            </TabItem>
 
         </TabControl>
 
