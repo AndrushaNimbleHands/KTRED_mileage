@@ -699,6 +699,8 @@ namespace KTRED_mileage
                 await viewModel.LoadTrolleybusesAsync();
             }
             GeneralMileageDataGridContent.UpdateLayout();
+            GeneralMileageDataGrid.Visibility = Visibility.Visible;
+            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
 
             if (GeneralMileageDataGridContent.Items.Count > 0)
             {

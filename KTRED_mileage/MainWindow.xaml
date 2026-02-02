@@ -177,7 +177,7 @@
                     </Border>
                     <Grid Grid.Column="1">
                         <Border Style="{StaticResource Card}"
-                    Name="GeneralMileageDataGrid">
+                                Name="GeneralMileageDataGrid">  
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -213,13 +213,13 @@
                                 </Grid>
 
                                 <DataGrid Grid.Row="1" x:Name="GeneralMileageDataGridContent"
-                                ItemsSource="{Binding Trolleybuses}"
-                                AutoGenerateColumns="False"
-                                CanUserAddRows="False"
-                                IsReadOnly="True"
-                                EnableRowVirtualization="True"
-                                RowHeaderWidth="60"
-                                LoadingRow="GeneralMileageDataGrid_LoadingRow"
+                                            ItemsSource="{Binding Trolleybuses}"
+                                            AutoGenerateColumns="False"
+                                            CanUserAddRows="False"
+                                            IsReadOnly="True"
+                                            EnableRowVirtualization="True"
+                                            RowHeaderWidth="60"
+                                            LoadingRow="GeneralMileageDataGrid_LoadingRow"
                                           Background="{StaticResource BgCard}">
 
                                     <DataGrid.Columns>
@@ -227,8 +227,8 @@
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock HorizontalAlignment="Center"
-                               Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
-                                              Path=Header}"/>
+                                                               Text="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow},
+                                                                              Path=Header}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
@@ -244,8 +244,8 @@
                             </Grid>
                         </Border>
                         <Border Style="{StaticResource Card}"
-                    Name="GeneralMileageDisplayOnScreenGrid"
-                    Visibility="Collapsed">
+                                Name="GeneralMileageDisplayOnScreenGrid"
+                                Visibility="Collapsed">
 
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -255,22 +255,46 @@
 
                                 <Grid Grid.Row="0">
                                     <TextBlock Style="{StaticResource TitleText}"
-                                   Text="Пробіг тролейбусів станом на "
-                                   Name="GeneralMileageDisplayTextBlock"/>
+                                               Text="Пробіг тролейбусів станом на "
+                                               Name="GeneralMileageDisplayTextBlock"
+                                               VerticalAlignment="Center"/>
+                                    <Grid VerticalAlignment="Center"
+                                          Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0"
+                                                x:Name="ImportReloadButton"
+                                                Width="40"
+                                                Height="40"
+                                                Margin="0,0,10,0"
+                                                Style="{StaticResource IconPrimaryButton}"
+                                                Click="ReloadButton_Click"
+                                                ToolTip="Оновити список"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                FontSize="15"
+                                                
+                                                Content="&#xE72C;"/>
+                                        <Button Grid.Column="1"
+                                                Name="GeneralMileageImportSaveButton"
+                                                Style="{StaticResource PrimaryButton}"
+                                                Content="Зберегти"
+                                                Width="120"
+                                                Height="40"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Visibility="Collapsed"
+                                                Click="GeneralMileageImportSaveButton_Click"/>
+                                    </Grid>
 
-                                    <Button Name="GeneralMileageImportSaveButton"
-                                Style="{StaticResource PrimaryButton}"
-                                Content="Зберегти"
-                                Width="120"
-                                Height="40"
-                                HorizontalAlignment="Right"
-                                Visibility="Collapsed"
-                                Click="GeneralMileageImportSaveButton_Click"/>
                                 </Grid>
 
                                 <DataGrid Grid.Row="1"
                                 x:Name="DisplayOnScreenDatagrid"
-                                ItemsSource="{Binding Trolleybuses}"
+                                ItemsSource="{Binding TrolleybusCollection}"
                                 AutoGenerateColumns="False"
                                 CanUserAddRows="False"
                                 IsReadOnly="True"
