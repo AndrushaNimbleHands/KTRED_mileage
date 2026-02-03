@@ -393,18 +393,23 @@ namespace KTRED_mileage
                     trolleybus.type = EditTrolleybusTypeComboBox.SelectedValue.ToString()!;
                     EditTrolleybusTypeComboBox.SelectedItem = null;
                 }
-                if (To2PassedYesRadio.IsChecked is bool to2Passed)
+                if (To2PassedYesRadio.IsChecked == true)
                 {
-                    trolleybus.nextMonthTo2 = to2Passed;
-                    To2PassedYesRadio.IsChecked = false;
-                    To2PassedNoRadio.IsChecked = false;
+                    trolleybus.nextMonthTo2 = true;
                 }
-                if (InRepairYesRadio.IsChecked is bool inRepair)
+                else if (To2PassedNoRadio.IsChecked == true)
                 {
-                    trolleybus.inRepair = inRepair;
-                    InRepairYesRadio.IsChecked = false;
-                    InRepairNoRadio.IsChecked = false;
+                    trolleybus.nextMonthTo2 = false;
                 }
+                if (InRepairYesRadio.IsChecked == true)
+                {
+                    trolleybus.inRepair = true;
+                }
+                else if (InRepairNoRadio.IsChecked == true)
+                {
+                    trolleybus.inRepair = false;
+                }
+
                 var update = Builders<Trolleybus>.Update.Combine(
                     Builders<Trolleybus>.Update.Set(tb => tb.tailNumber, trolleybus.tailNumber),
                     Builders<Trolleybus>.Update.Set(tb => tb.inventoryNumber, trolleybus.inventoryNumber),
@@ -439,6 +444,10 @@ namespace KTRED_mileage
                 EditTrolleybusDeleteButton.Visibility = Visibility.Hidden;
                 EditTrolleybusInfoPanel.Visibility = Visibility.Hidden;
                 EditTrolleybusAllowEditingButton.Visibility = Visibility.Hidden;
+                InRepairYesRadio.IsChecked = false;
+                InRepairNoRadio.IsChecked = false;
+                To2PassedYesRadio.IsChecked = false;
+                To2PassedNoRadio.IsChecked = false;
 
                 if (DataContext is MainViewModel viewModel)
                 {

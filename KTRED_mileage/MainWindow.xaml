@@ -1025,9 +1025,6 @@
                                         Visibility="Hidden"
                                         Click="EditTrolleybusDeleteButton_Click"/>
                             </StackPanel>
-
-
-
                         </Grid>
                     </Border>
                     <Border Grid.Column="1"
@@ -1136,7 +1133,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <TextBlock
-                                            Text="Пройдено ТО-2:"
+                                            Text="Проходить ТО-2:"
                                             Style="{StaticResource FormLabel}"
                                             VerticalAlignment="Center"/>
 
