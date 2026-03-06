@@ -42,7 +42,7 @@ namespace KTRED_mileage
             if (!double.TryParse(AfterTo2MileageTextbox.Text, out double mileage))
                 return;
 
-            SelectedTo2Date = To2DatePicker.SelectedDate.Value;
+            SelectedTo2Date = To2DatePicker.SelectedDate.Value.ToLocalTime();
             AfterTo2Mileage = mileage;
 
             DialogResult = true;
