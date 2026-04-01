@@ -98,7 +98,10 @@ namespace KTRED_mileage
                 HistoryItems.Visibility = Visibility.Visible;
             }
         }
-
+        private void ReloadTasksButton_Click(object sender, RoutedEventArgs e)
+        {
+            ViewModel.LoadTodayTasks();
+        }
 
     }
 }

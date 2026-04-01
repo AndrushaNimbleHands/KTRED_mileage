@@ -22,47 +22,81 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Задачі на сьогодні:"
-           Style="{StaticResource TitleText}"/>
-                    <StackPanel Grid.Row="1">
-                        <ItemsControl ItemsSource="{Binding TodayTasks}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Style="{StaticResource FormGrid}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="40"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="0"
-                                                   Text="{Binding order}"
-                                                   VerticalAlignment="Center"
-                                                   Style="{StaticResource FormLabel}"/>
-                                        <TextBox Grid.Column="1"
-                                                 Text="{Binding text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                 VerticalContentAlignment="Center"
-                                                 Margin="0,0,8,0"/>
-                                        <CheckBox Grid.Column="2"
-                                                  IsChecked="{Binding isDone}"
-                                                  VerticalAlignment="Center"/>
-                                        <Button Grid.Column="3"
-                                                Style="{StaticResource IconPrimaryButton}"
-                                                Background="{StaticResource BorderStrong}"
-                                                Foreground="White"
-                                                Content=""
-                                                Click="DeleteTaskButton_Click"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Button x:Name="AddTaskButton"
+                        <TextBlock Grid.Column="0"
+                                   Text="Задачі на сьогодні:"
+                                   Style="{StaticResource TitleText}" 
+                                   VerticalAlignment="Center"/>
+
+                        <Button
+                            x:Name="ReloadButton"
+                            Grid.Column="1"
+                            Width="40"
+                            Height="40"
+                            Margin="10,0,0,10"
+                            Style="{StaticResource IconPrimaryButton}"
+                            Click="ReloadTasksButton_Click"
+                            ToolTip="Оновити список"
+                            FontFamily="Segoe MDL2 Assets"
+                            FontSize="15"
+                            Content="&#xE72C;"
+                            VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <ScrollViewer Grid.Row="0"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Margin="0,0,0,8">
+                            <ItemsControl ItemsSource="{Binding TodayTasks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Style="{StaticResource FormGrid}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding order}"
+                                                       VerticalAlignment="Center"
+                                                       Style="{StaticResource FormLabel}"/>
+                                            <TextBox Grid.Column="1"
+                                                     Text="{Binding text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     VerticalContentAlignment="Center"
+                                                     Margin="0,0,8,0"/>
+                                            <CheckBox Grid.Column="2"
+                                                      IsChecked="{Binding isDone}"
+                                                      VerticalAlignment="Center"/>
+                                            <Button Grid.Column="3"
+                                                    Style="{StaticResource IconPrimaryButton}"
+                                                    Background="{StaticResource BorderStrong}"
+                                                    Foreground="White"
+                                                    Content=""
+                                                    Click="DeleteTaskButton_Click"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Button Grid.Row="1"
+                                x:Name="AddTaskButton"
                                 Style="{StaticResource IconPrimaryButton}"
                                 Content=""
                                 Click="AddTaskButton_Click"/>
-
-                    </StackPanel>
+                    </Grid>
 
                     <Button Grid.Row="2" x:Name="SaveTaskButton"
                             Click="SaveTaskButton_Click"
@@ -116,47 +150,51 @@
                                    Foreground="{StaticResource TextSecondary}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
-                                   Visibility="Collapsed"/>
-                        <ItemsControl ItemsSource="{Binding HistoryTasks}" x:Name="HistoryItems">
-                            <ItemsControl.Style>
-                                <Style TargetType="ItemsControl">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HistoryTasks.Count}" Value="0">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ItemsControl.Style>
+                                   Visibility="Collapsed"
+                                   Panel.ZIndex="1"/>
 
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Style="{StaticResource FormGrid}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="40"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                        HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding HistoryTasks}" x:Name="HistoryItems">
+                                <ItemsControl.Style>
+                                    <Style TargetType="ItemsControl">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HistoryTasks.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ItemsControl.Style>
 
-                                        <TextBlock Grid.Column="0"
-                                                   Text="{Binding order}"
-                                                   VerticalAlignment="Center"
-                                                   Style="{StaticResource FormLabel}"/>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Style="{StaticResource FormGrid}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="40"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
 
-                                        <TextBox Grid.Column="1"
-                                                 Text="{Binding text}"
-                                                 IsReadOnly="True"
-                                                 VerticalContentAlignment="Center"
-                                                 Margin="0,0,8,0"/>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding order}"
+                                                       VerticalAlignment="Center"
+                                                       Style="{StaticResource FormLabel}"/>
 
-                                        <CheckBox Grid.Column="2"
-                                                  IsChecked="{Binding isDone}"
-                                                  IsEnabled="False"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                                            <TextBox Grid.Column="1"
+                                                     Text="{Binding text}"
+                                                     IsReadOnly="True"
+                                                     VerticalContentAlignment="Center"
+                                                     Margin="0,0,8,0"/>
 
+                                            <CheckBox Grid.Column="2"
+                                                      IsChecked="{Binding isDone}"
+                                                      IsEnabled="False"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                     </Grid>
 
                 </Grid>
