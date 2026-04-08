@@ -1612,7 +1612,7 @@
 
                 </Grid>
             </TabItem>
-            <TabItem Header="🛞 Шини" FontSize="18">
+            <TabItem Header="⚙️ Шини" FontSize="18">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16">
                         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
