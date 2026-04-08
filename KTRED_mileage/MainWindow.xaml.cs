@@ -8,6 +8,7 @@ using MongoDB.Driver;
 using MongoDB.Driver.Core.Configuration;
 using SharpCompress.Common;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Reflection.Metadata;
 using System.Text;
@@ -22,6 +23,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Xml.Linq;
+using System.IO;
 using static KTRED_mileage.Utility;
 
 namespace KTRED_mileage
@@ -71,17 +73,8 @@ namespace KTRED_mileage
             DisplayMonthComboBox.SelectedIndex = DateTime.Now.Month - 1;
             DisplayYearComboBox.SelectedItem = currentYear.ToString();
             AddYearMileageComboBox.SelectedItem = currentYear.ToString();
-
-        }
-
-        private void NewTrolleybusInventoryNumberTextbox_PreviewTextInput(object sender, TextCompositionEventArgs e)
-        {
-            NewTrolleybusInventoryNumberTextbox.Foreground = new SolidColorBrush(Colors.Black);
-        }
-        private void NewTrolleybusTailNumberTextbox_PreviewTextInput(object sender, TextCompositionEventArgs e)
-        {
-            e.Handled = !Regex.IsMatch(e.Text, "^[0-9]+$");
-            NewTrolleybusTailNumberTextbox.Foreground = new SolidColorBrush(Colors.Black);
+            UpdateTyreBlocksVisibility(false);
+            SetTyreEditMode(false);
         }
         private bool IsTailNumberUnique(string tailNumber)
         {
@@ -141,6 +134,98 @@ namespace KTRED_mileage
             NewTrolleybusMileagePerTo2Textbox.Text = "";
             NewTrolleybusMileagePerSr2Textbox.Text = "";
             NewTrolleybusMileageGeneralTextbox.Text = "";
+        }
+        private void AddToFileMonthComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AddToFileMonthComboBox.SelectedItem != null)
+            {
+                var selectedMonth = (ComboBoxItem)AddToFileMonthComboBox.SelectedItem;
+                Console.WriteLine($"Вибраний місяць: {selectedMonth.Content}");
+            }
+        }
+        private void AddToFileYearComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AddToFileYearComboBox.SelectedItem != null)
+            {
+                Console.WriteLine($"Вибраний рік: {AddToFileYearComboBox.SelectedItem}");
+            }
+        }
+        private void DisplayMonthComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AddToFileMonthComboBox.SelectedItem != null)
+            {
+                var selectedMonth = (ComboBoxItem)DisplayMonthComboBox.SelectedItem;
+                Console.WriteLine($"Вибраний місяць: {selectedMonth.Content}");
+            }
+        }
+        private void DisplayYearComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DisplayYearComboBox.SelectedItem != null)
+            {
+                Console.WriteLine($"Вибраний рік: {DisplayYearComboBox.SelectedItem}");
+            }
+        }
+        private void AddYearMileageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AddYearMileageComboBox.SelectedItem != null)
+            {
+                Console.WriteLine($"Вибраний рік: {DisplayYearComboBox.SelectedItem}");
+            }
+        }
+        private void EditTrolleybusChooseTrolleybusCombobox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is ComboBox cb && cb.SelectedItem != null)
+            {
+                cb.Text = cb.SelectedItem.ToString();
+            }
+        }
+        private void EditTrolleybusChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (EditTrolleybusChooseTrolleybusOkButton.IsEnabled)
+                {
+                    EditTrolleybusChooseTrolleybusOkButton.RaiseEvent(
+                        new RoutedEventArgs(Button.ClickEvent));
+                }
+
+                e.Handled = true;
+            }
+        }
+        private async void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.Source is not TabControl tabControl ||
+                    tabControl.SelectedItem is not TabItem selectedTab)
+                return;
+
+            if (DataContext is not MainViewModel viewModel)
+                return;
+
+            if (selectedTab.Name == "To2CalculateTab")
+            {
+                if (!viewModel.IsTo2Calculated)
+                {
+                    await viewModel.LoadTrolleybusesAsync();
+                    Utility.GetTrolleybusDataFromDB(
+                        viewModel.Trolleybuses,
+                        viewModel.TrolleybusCollection);
+
+                    Utility.ChooseTo2TrueTrolleybuses(viewModel.TrolleybusCollection);
+                }
+
+                ChooseTrolleybuses.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            await viewModel.LoadTrolleybusTypesAsync();
+            await viewModel.LoadTrolleybusTypeNamesAsync();
+            await viewModel.LoadTrolleybusesAsync();
+            await viewModel.LoadTrolleybusesNumbersAsync();
+        }
+        public Trolleybus FindTrolleybus(int tailNumber)
+        {
+            var trolleybus = Trolleybuses.First(tb => tb.tailNumber == tailNumber);
+            return trolleybus;
         }
         private async void NewTrolleybusAddButton_Click(object sender, RoutedEventArgs e)
         {
@@ -233,10 +318,14 @@ namespace KTRED_mileage
                     MessageBoxImage.Error);
             }
         }
-        public Trolleybus FindTrolleybus(int tailNumber)
+        private void NewTrolleybusInventoryNumberTextbox_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
-            var trolleybus = Trolleybuses.First(tb => tb.tailNumber == tailNumber);
-            return trolleybus;
+            NewTrolleybusInventoryNumberTextbox.Foreground = new SolidColorBrush(Colors.Black);
+        }
+        private void NewTrolleybusTailNumberTextbox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = !Regex.IsMatch(e.Text, "^[0-9]+$");
+            NewTrolleybusTailNumberTextbox.Foreground = new SolidColorBrush(Colors.Black);
         }
         private object TrolleybusInfoToContext()
         {
@@ -298,6 +387,174 @@ namespace KTRED_mileage
                 return context;
             }
             return context;
+        }
+        private void GeneralMileageExportButton_Click(object sender, RoutedEventArgs e)
+        {
+            ExcelUtility.ExportToExcel(Trolleybuses, ExcelExportFileName);
+        }
+        private void GeneralMileageDisplayButton_Click(object sender, RoutedEventArgs e)
+        {
+
+            if (DisplayMonthComboBox.SelectedItem != null && DisplayYearComboBox.SelectedItem != null)
+            {
+                string selectedMonth = ((ComboBoxItem)DisplayMonthComboBox.SelectedItem).Tag.ToString()!;
+                string selectedYear = DisplayYearComboBox.SelectedItem.ToString()!;
+                string selectedPeriod = $"{selectedMonth}.{selectedYear}";
+                ExcelUtility.DisplayOnScreenFromExcel(TrolleybusCollection, ExcelExportAddingFileName, selectedPeriod);
+                if (TrolleybusCollection.Count > 0)
+                {
+                    GeneralMileageDataGrid.Visibility = Visibility.Collapsed;
+                    GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Visible;
+                    GeneralMileageDisplayTextBlock.Text = $"Пробіги за {selectedPeriod}";
+                }
+
+                if (GeneralMileageDataGridContent.Items.Count > 0)
+                {
+                    GeneralMileageDataGridContent.ScrollIntoView(GeneralMileageDataGridContent.Items[0]);
+                }
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Оберіть місяць і рік.",
+                    "Період не обрано!",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+        private async void GeneralMileageAddToFileButton_Click(object sender, RoutedEventArgs e)
+        {
+            if ((AddToFileMonthComboBox.SelectedItem as ComboBoxItem)?.Content != null && AddToFileYearComboBox.SelectedItem != null)
+            {
+                if (DataContext is MainViewModel viewModel)
+                {
+                    await viewModel.LoadTrolleybusesAsync();
+                    await viewModel.LoadTrolleybusesNumbersAsync();
+                }
+                ExcelUtility.ExportAddingToExcel(Trolleybuses, TrolleybusesTailNumbersList, ExcelExportAddingFileName,
+                    Convert.ToString(AddToFileYearComboBox.SelectedItem)!,
+                    Convert.ToString((AddToFileMonthComboBox.SelectedItem as ComboBoxItem)?.Content)!);
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Оберіть місяць і рік.",
+                    "Період не обрано!",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+        private async void GeneralMileageButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainViewModel viewModel)
+            {
+                await viewModel.LoadTrolleybusesAsync();
+            }
+            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
+            GeneralMileageDataGrid.Visibility = Visibility.Visible;
+        }
+        private async void GeneralMileageYearToFileButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (AddYearMileageComboBox.SelectedItem != null)
+            {
+                if (DataContext is MainViewModel viewModel)
+                {
+                    await viewModel.LoadTrolleybusesAsync();
+                    await viewModel.LoadTrolleybusesNumbersAsync();
+                }
+                ExcelUtility.AddYearTotalMileageColumn(ExcelExportAddingFileName,
+                    Convert.ToString(AddYearMileageComboBox.SelectedItem)!);
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Оберіть рік для підрахунку пробігу.",
+                    "Рік не обрано!",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+        private void GeneralMileageDataGrid_LoadingRow(object sender, DataGridRowEventArgs e)
+        {
+            e.Row.Header = (e.Row.GetIndex() + 1).ToString();
+
+        }
+        private async void ReloadButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is MainViewModel viewModel)
+            {
+                await viewModel.LoadTrolleybusesAsync();
+            }
+            GeneralMileageDataGridContent.UpdateLayout();
+            GeneralMileageDataGrid.Visibility = Visibility.Visible;
+            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
+
+            if (GeneralMileageDataGridContent.Items.Count > 0)
+            {
+                GeneralMileageDataGridContent.ScrollIntoView(GeneralMileageDataGridContent.Items[0]);
+            }
+        }
+        private async void GeneralMileageImportButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+
+            openFileDialog.Filter = "Excel Files|*.xlsx;*.xls|All Files|*.*";
+
+            openFileDialog.InitialDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                 "Downloads");
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                if (DataContext is MainViewModel viewModel)
+                {
+                    await viewModel.LoadTrolleybusesAsync();
+                }
+
+                string filePath = openFileDialog.FileName;
+                Utility.GetTrolleybusDataFromDB(Trolleybuses, TrolleybusCollection);
+                ExcelUtility.ImportMileageFromExcel(TrolleybusCollection, filePath);
+                MessageBox.Show(
+                   @$"Пробіг з файлу {System.IO.Path.GetFileName(filePath)} імпортовано." +
+                   $"\nДля збереження в базу даних натисніть кнопку \"Зберегти\"",
+                   "Пробіг пораховано!",
+                   MessageBoxButton.OK,
+                   MessageBoxImage.Information);
+
+                GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Visible;
+                GeneralMileageImportSaveButton.Visibility = Visibility.Visible;
+                GeneralMileageDataGrid.Visibility = Visibility.Collapsed;
+                GeneralMileageDisplayTextBlock.Text = $"Пробіг з даними з файлу {System.IO.Path.GetFileName(filePath)}";
+            }
+        }
+        private async void GeneralMileageImportSaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            int count = 0;
+            foreach (var tr in TrolleybusCollection)
+            {
+                var update = Builders<Trolleybus>.Update.Combine(
+                    Builders<Trolleybus>.Update.Set(tb => tb.monthMileage, tr.monthMileage),
+                    Builders<Trolleybus>.Update.Set(tb => tb.to2Mileage, tr.to2Mileage),
+                    Builders<Trolleybus>.Update.Set(tb => tb.sr2Mileage, tr.sr2Mileage),
+                    Builders<Trolleybus>.Update.Set(tb => tb.generalMileage, tr.generalMileage),
+                    Builders<Trolleybus>.Update.Set(tb => tb.lastEditDate, DateTime.Now)
+                    );
+
+                var returned = await _dbContext.Trolleybuses.FindOneAndUpdateAsync(
+                    Builders<Trolleybus>.Filter.Eq(tb => tb.tailNumber, tr.tailNumber),
+                    update,
+                    new FindOneAndUpdateOptions<Trolleybus> { ReturnDocument = ReturnDocument.After, IsUpsert = false });
+                count++;
+            }
+            GeneralMileageDataGrid.Visibility = Visibility.Visible;
+            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
+            GeneralMileageImportSaveButton.Visibility = Visibility.Collapsed;
+            MessageBox.Show(
+                $"Дані в базі даних оновлено.\n" +
+                $"Змінено пробіги {count} тролейбусів.\n" +
+                $"Для збереження у файл натисність \"Експортувати пробіги\" або \"Додати у файл\"",
+                "Дані оновлено!",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
         }
         private void EditTrolleybusChooseTrolleybusOkButton_Click(object sender, RoutedEventArgs e)
         {
@@ -546,7 +803,7 @@ namespace KTRED_mileage
             }
 
         }
-        private void AddMileageChooseTrolleybusOkButton_Click(object sender, RoutedEventArgs e)
+        private async void AddMileageChooseTrolleybusOkButton_Click(object sender, RoutedEventArgs e)
         {
             AddMileageTrolleybusInfoPanel.Visibility = Visibility.Hidden;
             AddMileageGrid.Visibility = Visibility.Hidden;
@@ -560,6 +817,12 @@ namespace KTRED_mileage
                 AddMileagePerMonthTextbox.Text = string.Empty;
                 CalculatedMileageInfoTextbox.Text = string.Empty;
                 CalculatedMileageInfoTextbox.Visibility = Visibility.Hidden;
+            }
+
+            if (DataContext is MainViewModel viewModel)
+            {
+                await viewModel.LoadTrolleybusesAsync();
+                await viewModel.LoadTrolleybusesNumbersAsync();
             }
         }
         private void AddMileageCalculateButton_Click(object sender, RoutedEventArgs e)
@@ -617,6 +880,12 @@ namespace KTRED_mileage
                 CalculatedMileageInfoTextbox.Visibility = Visibility.Hidden;
                 TrolleybusInfoToContext();
                 AddMileageTrolleybusInfoPanel.Visibility = Visibility.Visible;
+
+                if (DataContext is MainViewModel viewModel)
+                {
+                    await viewModel.LoadTrolleybusesAsync();
+                    await viewModel.LoadTrolleybusesNumbersAsync();
+                }
             }
             catch (InvalidOperationException)
             {
@@ -636,225 +905,17 @@ namespace KTRED_mileage
             AddMileageGrid.Visibility = Visibility.Hidden;
             AddMileageTrolleybusInfoPanel.Visibility = Visibility.Hidden;
         }
-        private void GeneralMileageExportButton_Click(object sender, RoutedEventArgs e)
+        private void AddMileageChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            ExcelUtility.ExportToExcel(Trolleybuses, ExcelExportFileName);
-        }
-        private void GeneralMileageDisplayButton_Click(object sender, RoutedEventArgs e)
-        {
-
-            if (DisplayMonthComboBox.SelectedItem != null && DisplayYearComboBox.SelectedItem != null)
+            if (e.Key == Key.Enter)
             {
-                string selectedMonth = ((ComboBoxItem)DisplayMonthComboBox.SelectedItem).Tag.ToString()!;
-                string selectedYear = DisplayYearComboBox.SelectedItem.ToString()!;
-                string selectedPeriod = $"{selectedMonth}.{selectedYear}";
-                ExcelUtility.DisplayOnScreenFromExcel(TrolleybusCollection, ExcelExportAddingFileName, selectedPeriod);
-                if (TrolleybusCollection.Count > 0)
+                if (AddMileageChooseTrolleybusOkButton.IsEnabled)
                 {
-                    GeneralMileageDataGrid.Visibility = Visibility.Collapsed;
-                    GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Visible;
-                    GeneralMileageDisplayTextBlock.Text = $"Пробіги за {selectedPeriod}";
+                    AddMileageChooseTrolleybusOkButton.RaiseEvent(
+                        new RoutedEventArgs(Button.ClickEvent));
                 }
 
-                if (GeneralMileageDataGridContent.Items.Count > 0)
-                {
-                    GeneralMileageDataGridContent.ScrollIntoView(GeneralMileageDataGridContent.Items[0]);
-                }
-            }
-            else
-            {
-                MessageBox.Show(
-                    "Оберіть місяць і рік.",
-                    "Період не обрано!",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-            }
-        }
-        private async void GeneralMileageAddToFileButton_Click(object sender, RoutedEventArgs e)
-        {
-            if ((AddToFileMonthComboBox.SelectedItem as ComboBoxItem)?.Content != null && AddToFileYearComboBox.SelectedItem != null)
-            {
-                if (DataContext is MainViewModel viewModel)
-                {
-                    await viewModel.LoadTrolleybusesAsync();
-                    await viewModel.LoadTrolleybusesNumbersAsync();
-                }
-                ExcelUtility.ExportAddingToExcel(Trolleybuses, TrolleybusesTailNumbersList, ExcelExportAddingFileName,
-                    Convert.ToString(AddToFileYearComboBox.SelectedItem)!,
-                    Convert.ToString((AddToFileMonthComboBox.SelectedItem as ComboBoxItem)?.Content)!);
-            }
-            else
-            {
-                MessageBox.Show(
-                    "Оберіть місяць і рік.",
-                    "Період не обрано!",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-            }
-        }
-        private async void GeneralMileageButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is MainViewModel viewModel)
-            {
-                await viewModel.LoadTrolleybusesAsync();
-            }
-            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
-            GeneralMileageDataGrid.Visibility = Visibility.Visible;
-        }
-        private async void ReloadButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is MainViewModel viewModel)
-            {
-                await viewModel.LoadTrolleybusesAsync();
-            }
-            GeneralMileageDataGridContent.UpdateLayout();
-            GeneralMileageDataGrid.Visibility = Visibility.Visible;
-            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
-
-            if (GeneralMileageDataGridContent.Items.Count > 0)
-            {
-                GeneralMileageDataGridContent.ScrollIntoView(GeneralMileageDataGridContent.Items[0]);
-            }
-        }
-        private void GeneralMileageDataGrid_LoadingRow(object sender, DataGridRowEventArgs e)
-        {
-            e.Row.Header = (e.Row.GetIndex() + 1).ToString();
-
-        }
-        private async void GeneralMileageImportButton_Click(object sender, RoutedEventArgs e)
-        {
-            OpenFileDialog openFileDialog = new OpenFileDialog();
-
-            openFileDialog.Filter = "Excel Files|*.xlsx;*.xls|All Files|*.*";
-
-            openFileDialog.InitialDirectory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                 "Downloads");
-
-            if (openFileDialog.ShowDialog() == true)
-            {
-                if (DataContext is MainViewModel viewModel)
-                {
-                    await viewModel.LoadTrolleybusesAsync();
-                }
-
-                string filePath = openFileDialog.FileName;
-                Utility.GetTrolleybusDataFromDB(Trolleybuses, TrolleybusCollection);
-                ExcelUtility.ImportMileageFromExcel(TrolleybusCollection, filePath);
-                MessageBox.Show(
-                   @$"Пробіг з файлу {System.IO.Path.GetFileName(filePath)} імпортовано." +
-                   $"\nДля збереження в базу даних натисніть кнопку \"Зберегти\"",
-                   "Пробіг пораховано!",
-                   MessageBoxButton.OK,
-                   MessageBoxImage.Information);
-
-                GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Visible;
-                GeneralMileageImportSaveButton.Visibility = Visibility.Visible;
-                GeneralMileageDataGrid.Visibility = Visibility.Collapsed;
-                GeneralMileageDisplayTextBlock.Text = $"Пробіг з даними з файлу {System.IO.Path.GetFileName(filePath)}";
-            }
-        }
-        private async void GeneralMileageImportSaveButton_Click(object sender, RoutedEventArgs e)
-        {
-            int count = 0;
-            foreach (var tr in TrolleybusCollection)
-            {
-                var update = Builders<Trolleybus>.Update.Combine(
-                    Builders<Trolleybus>.Update.Set(tb => tb.monthMileage, tr.monthMileage),
-                    Builders<Trolleybus>.Update.Set(tb => tb.to2Mileage, tr.to2Mileage),
-                    Builders<Trolleybus>.Update.Set(tb => tb.sr2Mileage, tr.sr2Mileage),
-                    Builders<Trolleybus>.Update.Set(tb => tb.generalMileage, tr.generalMileage),
-                    Builders<Trolleybus>.Update.Set(tb => tb.lastEditDate, DateTime.Now)
-                    );
-
-                var returned = await _dbContext.Trolleybuses.FindOneAndUpdateAsync(
-                    Builders<Trolleybus>.Filter.Eq(tb => tb.tailNumber, tr.tailNumber),
-                    update,
-                    new FindOneAndUpdateOptions<Trolleybus> { ReturnDocument = ReturnDocument.After, IsUpsert = false });
-                count++;
-            }
-            GeneralMileageDataGrid.Visibility = Visibility.Visible;
-            GeneralMileageDisplayOnScreenGrid.Visibility = Visibility.Collapsed;
-            GeneralMileageImportSaveButton.Visibility = Visibility.Collapsed;
-            MessageBox.Show(
-                $"Дані в базі даних оновлено.\n" +
-                $"Змінено пробіги {count} тролейбусів.\n" +
-                $"Для збереження у файл натисність \"Експортувати пробіги\" або \"Додати у файл\"",
-                "Дані оновлено!",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-        private async void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (e.Source is not TabControl tabControl ||
-                    tabControl.SelectedItem is not TabItem selectedTab)
-                return;
-
-            if (DataContext is not MainViewModel viewModel)
-                return;
-
-            if (selectedTab.Name == "To2CalculateTab")
-            {
-                if (!viewModel.IsTo2Calculated)
-                {
-                    await viewModel.LoadTrolleybusesAsync();
-                    Utility.GetTrolleybusDataFromDB(
-                        viewModel.Trolleybuses,
-                        viewModel.TrolleybusCollection);
-
-                    Utility.ChooseTo2TrueTrolleybuses(viewModel.TrolleybusCollection);
-                }
-
-                ChooseTrolleybuses.Visibility = Visibility.Collapsed;
-                return;
-            }
-
-            await viewModel.LoadTrolleybusTypesAsync();
-            await viewModel.LoadTrolleybusTypeNamesAsync();
-            await viewModel.LoadTrolleybusesAsync();
-            await viewModel.LoadTrolleybusesNumbersAsync();
-        }
-        private void AddToFileMonthComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (AddToFileMonthComboBox.SelectedItem != null)
-            {
-                var selectedMonth = (ComboBoxItem)AddToFileMonthComboBox.SelectedItem;
-                Console.WriteLine($"Вибраний місяць: {selectedMonth.Content}");
-            }
-        }
-        private void AddToFileYearComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (AddToFileYearComboBox.SelectedItem != null)
-            {
-                Console.WriteLine($"Вибраний рік: {AddToFileYearComboBox.SelectedItem}");
-            }
-        }
-        private void DisplayMonthComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (AddToFileMonthComboBox.SelectedItem != null)
-            {
-                var selectedMonth = (ComboBoxItem)DisplayMonthComboBox.SelectedItem;
-                Console.WriteLine($"Вибраний місяць: {selectedMonth.Content}");
-            }
-        }
-        private void DisplayYearComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (DisplayYearComboBox.SelectedItem != null)
-            {
-                Console.WriteLine($"Вибраний рік: {DisplayYearComboBox.SelectedItem}");
-            }
-        }
-        private void AddYearMileageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (AddYearMileageComboBox.SelectedItem != null)
-            {
-                Console.WriteLine($"Вибраний рік: {DisplayYearComboBox.SelectedItem}");
-            }
-        }
-        private void EditTrolleybusChooseTrolleybusCombobox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (sender is ComboBox cb && cb.SelectedItem != null)
-            {
-                cb.Text = cb.SelectedItem.ToString();
+                e.Handled = true;
             }
         }
         private void To2ChooseFileButton_Click(object sender, RoutedEventArgs e)
@@ -890,41 +951,6 @@ namespace KTRED_mileage
             MarkTrolleybuses.Visibility = Visibility.Collapsed;
             To2DateColumn.Visibility = Visibility.Visible;
             ChooseTrolleybuses.Visibility = Visibility.Visible;
-        }
-        private async void TypeAddButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (!string.IsNullOrWhiteSpace(NewTypeTextbox.Text))
-            {
-                if (await _viewModel.IsTrolleybusTypeExists(NewTypeTextbox.Text))
-                {
-                    MessageBox.Show("Такий тип тролейбуса вже існує. \nПеревірте написання та спробуйте знову.",
-                        "Такий тип вже існує!",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-                    return;
-                }
-                var type = new TrolleybusType(NewTypeTextbox.Text);
-                await _dbContext.TrolleybusTypes.InsertOneAsync(type);
-                MessageBox.Show(
-                  $"Додано тип {type.typeName}.",
-                  "Новий тип успішно додано!",
-                  MessageBoxButton.OK,
-                  MessageBoxImage.Information
-                  );
-                NewTypeTextbox.Clear();
-                await _viewModel.LoadTrolleybusTypesAsync();
-
-            }
-            else
-            {
-                MessageBox.Show(
-                  $"Поле введення порожнє.\nВведіть назву типу для додавання.",
-                  "Назву не введено!",
-                  MessageBoxButton.OK,
-                  MessageBoxImage.Information
-                  );
-            }
-
         }
         private void To2ToFileButton_Click(object sender, RoutedEventArgs e)
         {
@@ -977,32 +1003,6 @@ namespace KTRED_mileage
 
             }
         }
-        private void AddMileageChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                if (AddMileageChooseTrolleybusOkButton.IsEnabled)
-                {
-                    AddMileageChooseTrolleybusOkButton.RaiseEvent(
-                        new RoutedEventArgs(Button.ClickEvent));
-                }
-
-                e.Handled = true;
-            }
-        }
-        private void EditTrolleybusChooseTrolleybusCombobox_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                if (EditTrolleybusChooseTrolleybusOkButton.IsEnabled)
-                {
-                    EditTrolleybusChooseTrolleybusOkButton.RaiseEvent(
-                        new RoutedEventArgs(Button.ClickEvent));
-                }
-
-                e.Handled = true;
-            }
-        }
         private async void MarkTo2Button_Click(object sender, RoutedEventArgs e)
         {
             if (To2CalculateDatagrid.SelectedItem is not TrolleybusData selected)
@@ -1028,31 +1028,719 @@ namespace KTRED_mileage
                 await _viewModel.LoadTrolleybusesAsync();
             }
         }
-        private async void GeneralMileageYearToFileButton_Click(object sender, RoutedEventArgs e)
+        private async void TypeAddButton_Click(object sender, RoutedEventArgs e)
         {
-            if (AddYearMileageComboBox.SelectedItem != null)
+            if (!string.IsNullOrWhiteSpace(NewTypeTextbox.Text))
             {
-                if (DataContext is MainViewModel viewModel)
+                if (await _viewModel.IsTrolleybusTypeExists(NewTypeTextbox.Text))
                 {
-                    await viewModel.LoadTrolleybusesAsync();
-                    await viewModel.LoadTrolleybusesNumbersAsync();
+                    MessageBox.Show("Такий тип тролейбуса вже існує. \nПеревірте написання та спробуйте знову.",
+                        "Такий тип вже існує!",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
                 }
-                ExcelUtility.AddYearTotalMileageColumn(ExcelExportAddingFileName,
-                    Convert.ToString(AddYearMileageComboBox.SelectedItem)!);
+                var type = new TrolleybusType(NewTypeTextbox.Text);
+                await _dbContext.TrolleybusTypes.InsertOneAsync(type);
+                MessageBox.Show(
+                  $"Додано тип {type.typeName}.",
+                  "Новий тип успішно додано!",
+                  MessageBoxButton.OK,
+                  MessageBoxImage.Information
+                  );
+                NewTypeTextbox.Clear();
+                await _viewModel.LoadTrolleybusTypesAsync();
+
             }
             else
             {
                 MessageBox.Show(
-                    "Оберіть рік для підрахунку пробігу.",
-                    "Рік не обрано!",
+                  $"Поле введення порожнє.\nВведіть назву типу для додавання.",
+                  "Назву не введено!",
+                  MessageBoxButton.OK,
+                  MessageBoxImage.Information
+                  );
+            }
+
+        }
+        
+        private void UpdateTyreBlocksVisibility(bool hasTyre)
+        {
+            var visibility = hasTyre ? Visibility.Visible : Visibility.Collapsed;
+
+            TyreInfoBorder.Visibility = visibility;
+            TyreLastOperationBorder.Visibility = visibility;
+            TyreNewOperationBorder.Visibility = visibility;
+        }
+        private void SetTyreEditMode(bool isEditMode)
+        {
+            TyreEditBorder.Visibility = isEditMode ? Visibility.Visible : Visibility.Collapsed;
+            TyreHistoryBorder.Visibility = isEditMode ? Visibility.Visible : Visibility.Collapsed;
+
+            TyreInfoBorder.Visibility = isEditMode ? Visibility.Collapsed : (_viewModel.SelectedTyre != null ? Visibility.Visible : Visibility.Collapsed);
+            TyreLastOperationBorder.Visibility = isEditMode ? Visibility.Collapsed : (_viewModel.SelectedTyre != null ? Visibility.Visible : Visibility.Collapsed);
+            TyreNewOperationBorder.Visibility = isEditMode ? Visibility.Collapsed : (_viewModel.SelectedTyre != null ? Visibility.Visible : Visibility.Collapsed);
+        }
+        private bool ValidateCurrentTyreOperation()
+        {
+            if (_viewModel.SelectedTyre == null)
+            {
+                MessageBox.Show(
+                    "Спочатку знайдіть шину.",
+                    "Увага",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+                return false;
+            }
+
+            bool hasAnyOperations = _viewModel.TyreOperations != null && _viewModel.TyreOperations.Count > 0;
+
+            bool isCloseOnly =
+                string.IsNullOrWhiteSpace(_viewModel.CurrentTyreOperation.trolleybusInventoryNumber) &&
+                string.IsNullOrWhiteSpace(_viewModel.CurrentTyreOperation.installPosition) &&
+                _viewModel.CurrentTyreOperation.installDate == null;
+
+            if (hasAnyOperations && _viewModel.CurrentTyreOperation.removeDate == null)
+            {
+                MessageBox.Show(
+                    "Вкажіть дату зняття.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+            if (hasAnyOperations && !_viewModel.HasPendingTechnicalOperation)
+            {
+                if (_viewModel.CurrentTyreOperation.mileagePeriod == null || _viewModel.CurrentTyreOperation.mileagePeriod < 0)
+                {
+                    MessageBox.Show(
+                        "Вкажіть коректний пробіг за період.",
+                        "Увага",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return false;
+                }
+            }
+            else
+            {
+                if (_viewModel.CurrentTyreOperation.mileagePeriod != null && _viewModel.CurrentTyreOperation.mileagePeriod < 0)
+                {
+                    MessageBox.Show(
+                        "Вкажіть коректний пробіг за період.",
+                        "Увага",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return false;
+                }
+            }
+
+            if (isCloseOnly)
+                return true;
+
+            if (string.IsNullOrWhiteSpace(_viewModel.CurrentTyreOperation.trolleybusInventoryNumber))
+            {
+                MessageBox.Show(
+                    "Вкажіть інвентарний № тролейбуса.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(_viewModel.CurrentTyreOperation.installPosition))
+            {
+                MessageBox.Show(
+                    "Вкажіть позицію встановлення.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (_viewModel.CurrentTyreOperation.installDate == null)
+            {
+                MessageBox.Show(
+                    "Вкажіть дату поставки.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (hasAnyOperations &&
+                _viewModel.CurrentTyreOperation.removeDate != null &&
+                _viewModel.CurrentTyreOperation.installDate < _viewModel.CurrentTyreOperation.removeDate)
+            {
+                MessageBox.Show(
+                    "Дата нової поставки не може бути раніше дати зняття.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            return true;
+        }
+        private bool ValidateTyreBeforeSave()
+        {
+            if (_viewModel.SelectedTyre == null)
+            {
+                MessageBox.Show(
+                    "Шину не вибрано.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(_viewModel.SelectedTyre.condition))
+            {
+                MessageBox.Show(
+                    "Поле 'Стан' не може бути порожнім.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(_viewModel.SelectedTyre.size))
+            {
+                MessageBox.Show(
+                    "Поле 'Розмір' не може бути порожнім.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            return true;
+        }
+        private bool ValidateTyreOperationsBeforeSave()
+        {
+            var orderedOperations = _viewModel.TyreOperations
+                .OrderBy(o => o.rowNo)
+                .ToList();
+
+            if (orderedOperations.Count == 0)
+                return true;
+
+            bool IsSummaryRow(TyreOperation operation)
+            {
+                return operation != null
+                    && string.IsNullOrWhiteSpace(operation.trolleybusInventoryNumber)
+                    && string.IsNullOrWhiteSpace(operation.installPosition)
+                    && operation.installDate == null
+                    && operation.removeDate == null
+                    && operation.mileagePeriod == null
+                    && operation.mileageTotal != null
+                    && string.IsNullOrWhiteSpace(operation.replacementReason);
+            }
+
+            var realOperations = orderedOperations
+                .Where(o => !IsSummaryRow(o))
+                .OrderBy(o => o.rowNo)
+                .ToList();
+
+            if (realOperations.Count == 0)
+                return true;
+
+            var lastRealRowNo = realOperations.Last().rowNo;
+
+            foreach (var operation in realOperations)
+            {
+                if (string.IsNullOrWhiteSpace(operation.trolleybusInventoryNumber))
+                {
+                    MessageBox.Show(
+                        $"У рядку №{operation.rowNo} не вказано інвентарний № тролейбуса.",
+                        "Помилка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return false;
+                }
+
+                if (string.IsNullOrWhiteSpace(operation.installPosition))
+                {
+                    MessageBox.Show(
+                        $"У рядку №{operation.rowNo} не вказано позицію встановлення.",
+                        "Помилка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return false;
+                }
+
+                if (operation.installDate == null)
+                {
+                    MessageBox.Show(
+                        $"У рядку №{operation.rowNo} не вказано дату поставки.",
+                        "Помилка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return false;
+                }
+
+                bool isLastRealOperation = operation.rowNo == lastRealRowNo;
+
+                if (!isLastRealOperation)
+                {
+                    if (operation.removeDate == null)
+                    {
+                        MessageBox.Show(
+                            $"У рядку №{operation.rowNo} не вказано дату зняття.",
+                            "Помилка",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return false;
+                    }
+
+                    if (operation.mileagePeriod == null || operation.mileagePeriod < 0)
+                    {
+                        MessageBox.Show(
+                            $"У рядку №{operation.rowNo} вказано некоректний пробіг за період.",
+                            "Помилка",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return false;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(operation.replacementReason))
+                    {
+                        MessageBox.Show(
+                            $"У рядку №{operation.rowNo} не вказано причину заміни.",
+                            "Помилка",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return false;
+                    }
+                }
+
+                if (operation.removeDate != null && operation.removeDate < operation.installDate)
+                {
+                    MessageBox.Show(
+                        $"У рядку №{operation.rowNo} дата зняття раніше дати поставки.",
+                        "Помилка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        private static bool IsTyreOperationSummaryRow(TyreOperation operation)
+        {
+            return operation != null
+                && string.IsNullOrWhiteSpace(operation.trolleybusInventoryNumber)
+                && string.IsNullOrWhiteSpace(operation.installPosition)
+                && operation.installDate == null
+                && operation.removeDate == null
+                && operation.mileagePeriod == null
+                && operation.mileageTotal != null
+                && string.IsNullOrWhiteSpace(operation.replacementReason);
+        }
+        private async Task PerformTyreSearchAsync()
+        {
+            await _viewModel.SearchTyreAsync();
+
+            if (_viewModel.SelectedTyre == null)
+            {
+                ClearTyreUi();
+
+                MessageBox.Show(
+                    "Шину з таким номером не знайдено.",
+                    "Пошук",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            UpdateTyreBlocksVisibility(true);
+            SetTyreEditMode(false);
+        }
+        private void ClearTyreUi()
+        {
+            _viewModel.ClearTyreSelection();
+            UpdateTyreBlocksVisibility(false);
+            SetTyreEditMode(false);
+        }
+        private async void TyreSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            await PerformTyreSearchAsync();
+        }
+        private async void TyreReloadButton_Click(object sender, RoutedEventArgs e)
+        {
+            await PerformTyreSearchAsync();
+        }
+        private async void TyreSearchNumberTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                await PerformTyreSearchAsync();
+            }
+        }
+        private void OpenTyreEditButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel.SelectedTyre == null)
+                return;
+
+            SetTyreEditMode(true);
+        }
+        private void ClearTyreSelectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            ClearTyreUi();
+        }
+        private async void SaveTyreEditButton_Click(object sender, RoutedEventArgs e)
+        {
+            TyreOperationsDataGrid.CommitEdit();
+
+            if (!ValidateTyreBeforeSave())
+                return;
+
+            if (!ValidateTyreOperationsBeforeSave())
+                return;
+
+            await _viewModel.SaveEditedTyreDataAsync();
+
+            SetTyreEditMode(false);
+
+            MessageBox.Show(
+                "Зміни по шині та її операціях збережено.",
+                "Успіх",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        private async void CancelTyreEditButton_Click(object sender, RoutedEventArgs e)
+        {
+            await _viewModel.SearchTyreAsync();
+            SetTyreEditMode(false);
+        }
+        private async void SaveTyreOperationButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ValidateCurrentTyreOperation())
+                return;
+
+            await _viewModel.SaveCurrentTyreOperationAsync();
+
+            MessageBox.Show(
+                "Операцію додано.",
+                "Успіх",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            UpdateTyreBlocksVisibility(_viewModel.SelectedTyre != null);
+            SetTyreEditMode(false);
+        }
+        private void ClearTyreOperationFormButton_Click(object sender, RoutedEventArgs e)
+        {
+            _viewModel.ResetCurrentTyreOperationForm();
+        }
+        private void TyreOperationsMileagePeriod_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_viewModel == null)
+                return;
+
+            _viewModel.RecalculateAllTyreOperationsTotals();
+        }
+        private static string GetCellString(IXLCell cell)
+        {
+            return cell?.GetString()?.Trim() ?? string.Empty;
+        }
+        private void OpenTyreAddButton_Click(object sender, RoutedEventArgs e)
+        {
+            TyreAddBorder.Visibility = Visibility.Visible;
+
+            TyreInfoBorder.Visibility = Visibility.Collapsed;
+            TyreLastOperationBorder.Visibility = Visibility.Collapsed;
+            TyreEditBorder.Visibility = Visibility.Collapsed;
+            TyreHistoryBorder.Visibility = Visibility.Collapsed;
+            TyreNewOperationBorder.Visibility = Visibility.Collapsed;
+        }
+        private void CancelNewTyreButton_Click(object sender, RoutedEventArgs e)
+        {
+            TyreAddBorder.Visibility = Visibility.Collapsed;
+        }
+        private async void SaveNewTyreButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(NewTyreNumberTextBox.Text) ||
+                string.IsNullOrWhiteSpace(NewTyreConditionTextBox.Text) ||
+                string.IsNullOrWhiteSpace(NewTyreSizeTextBox.Text))
+            {
+                MessageBox.Show(
+                    "Заповніть обов’язкові поля шини.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+            var tyre = new Tyre
+            {
+
+                number = MainViewModel.NormalizeTyreNumber(NewTyreNumberTextBox.Text),
+                condition = NewTyreConditionTextBox.Text.Trim(),
+                size = NewTyreSizeTextBox.Text.Trim(),
+                model = NewTyreModelTextBox.Text.Trim(),
+                sort = NewTyreSortTextBox.Text.Trim(),
+                serialNumber = NewTyreSerialNumberTextBox.Text.Trim()
+            };
+
+            await _dbContext.AddTyreAsync(tyre);
+
+            MessageBox.Show(
+                "Шину додано.",
+                "Успіх",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            TyreAddBorder.Visibility = Visibility.Collapsed;
+
+            NewTyreNumberTextBox.Text = "";
+            NewTyreConditionTextBox.Text = "";
+            NewTyreSizeTextBox.Text = "";
+            NewTyreModelTextBox.Text = "";
+            NewTyreSortTextBox.Text = "";
+            NewTyreSerialNumberTextBox.Text = "";
+        }
+        private void ClearTyreExportNumbersButton_Click(object sender, RoutedEventArgs e)
+        {
+            TyreExportNumbersTextBox.Text = string.Empty;
+        }
+        private async void ExportTyresToWordButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var result = await _viewModel.ExportTyresToWordAsync();
+
+                string folderPath = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "Картки врахування шин");
+
+                var openFolder = MessageBox.Show(
+                    result + "\n\nВідкрити папку з шинами?",
+                    "Готово",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (openFolder == MessageBoxResult.Yes)
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = folderPath,
+                        UseShellExecute = true
+                    });
+                }
+            }
+            catch (IOException)
+            {
+                MessageBox.Show(
+                    "Не вдалося зберегти файл Word.\nЗакрийте відкритий файл і повторіть спробу.",
+                    "Файл зайнятий",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
     }
 
 }
+//private async void ImportTyresFromExcelButton_Click(object sender, RoutedEventArgs e)
+//{
+//    var openFileDialog = new OpenFileDialog
+//    {
+//        Title = "Виберіть Excel-файл із шинами",
+//        Filter = "Excel files (*.xlsx)|*.xlsx|Excel files (*.xls)|*.xls"
+//    };
 
+//    if (openFileDialog.ShowDialog() != true)
+//        return;
+
+//    try
+//    {
+//        int addedTyres = 0;
+//        int skippedTyres = 0;
+//        int addedOperations = 0;
+//        int skippedOperations = 0;
+
+//        using var workbook = new XLWorkbook(openFileDialog.FileName);
+
+//        var tyresSheet = workbook.Worksheet(1);
+//        var operationsSheet = workbook.Worksheet(2);
+
+//        var tyreMap = new Dictionary<string, Tyre>();
+
+//        int tyresLastRow = tyresSheet.LastRowUsed()?.RowNumber() ?? 0;
+
+//        for (int row = 2; row <= tyresLastRow; row++)
+//        {
+//            string tyreNumber = GetCellString(tyresSheet.Cell(row, 1));
+//            if (string.IsNullOrWhiteSpace(tyreNumber))
+//                continue;
+
+//            var existingTyre = await _dbContext.GetTyreByNumberAsync(tyreNumber);
+//            if (existingTyre != null)
+//            {
+//                tyreMap[tyreNumber] = existingTyre;
+//                skippedTyres++;
+//                continue;
+//            }
+
+//            var tyre = new Tyre
+//            {
+//                number = tyreNumber,
+//                condition = GetCellString(tyresSheet.Cell(row, 2)),
+//                size = GetCellString(tyresSheet.Cell(row, 3)),
+//                model = GetCellString(tyresSheet.Cell(row, 4)),
+//                sort = GetCellString(tyresSheet.Cell(row, 5)),
+//                serialNumber = GetCellString(tyresSheet.Cell(row, 6))
+//            };
+
+//            await _dbContext.AddTyreAsync(tyre);
+
+//            var insertedTyre = await _dbContext.GetTyreByNumberAsync(tyreNumber);
+//            if (insertedTyre != null)
+//            {
+//                tyreMap[tyreNumber] = insertedTyre;
+//                addedTyres++;
+//            }
+//        }
+
+//        int operationsLastRow = operationsSheet.LastRowUsed()?.RowNumber() ?? 0;
+
+//        for (int row = 2; row <= operationsLastRow; row++)
+//        {
+//            string tyreNumber = GetCellString(operationsSheet.Cell(row, 1));
+//            if (string.IsNullOrWhiteSpace(tyreNumber))
+//                continue;
+
+//            if (!tyreMap.TryGetValue(tyreNumber, out Tyre tyre))
+//            {
+//                tyre = await _dbContext.GetTyreByNumberAsync(tyreNumber);
+//                if (tyre == null)
+//                {
+//                    skippedOperations++;
+//                    continue;
+//                }
+
+//                tyreMap[tyreNumber] = tyre;
+//            }
+
+//            int rowNo = 0;
+//            int.TryParse(GetCellString(operationsSheet.Cell(row, 2)), out rowNo);
+//            if (rowNo <= 0)
+//            {
+//                skippedOperations++;
+//                continue;
+//            }
+
+//            bool operationExists = await _dbContext.TyreOperationExistsAsync(tyre.id, rowNo);
+//            if (operationExists)
+//            {
+//                skippedOperations++;
+//                continue;
+//            }
+
+//            string mileageTotalText = GetCellString(operationsSheet.Cell(row, 8));
+//            double? mileageTotal = null;
+
+//            if (!string.Equals(mileageTotalText, "початок", StringComparison.OrdinalIgnoreCase))
+//            {
+//                mileageTotal = ParseExcelDouble(mileageTotalText);
+//            }
+
+//            var operation = new TyreOperation
+//            {
+//                tyreId = tyre.id,
+//                rowNo = rowNo,
+//                trolleybusInventoryNumber = GetCellString(operationsSheet.Cell(row, 3)),
+//                installPosition = GetCellString(operationsSheet.Cell(row, 4)),
+//                installDate = ParseExcelDate(GetCellString(operationsSheet.Cell(row, 5))),
+//                removeDate = ParseExcelDate(GetCellString(operationsSheet.Cell(row, 6))),
+//                mileagePeriod = ParseExcelDouble(GetCellString(operationsSheet.Cell(row, 7))),
+//                mileageTotal = mileageTotal,
+//                replacementReason = GetCellString(operationsSheet.Cell(row, 9))
+//            };
+
+//            await _dbContext.AddTyreOperationAsync(operation);
+//            addedOperations++;
+//        }
+
+//        MessageBox.Show(
+//            $"Імпорт завершено.\n\n" +
+//            $"Додано шин: {addedTyres}\n" +
+//            $"Пропущено шин: {skippedTyres}\n" +
+//            $"Додано операцій: {addedOperations}\n" +
+//            $"Пропущено операцій: {skippedOperations}",
+//            "Імпорт Excel",
+//            MessageBoxButton.OK,
+//            MessageBoxImage.Information);
+//    }
+//    catch (Exception ex)
+//    {
+//        MessageBox.Show(
+//            $"Помилка під час імпорту Excel:\n{ex.Message}",
+//            "Помилка",
+//            MessageBoxButton.OK,
+//            MessageBoxImage.Error);
+//    }
+//}
+
+//private static DateTime? ParseExcelDate(string value)
+//{
+//    if (string.IsNullOrWhiteSpace(value))
+//        return null;
+
+//    DateTime parsedDate;
+
+//    if (DateTime.TryParse(value, out parsedDate))
+//    {
+//        return parsedDate.Date.ToLocalTime();
+//    }
+
+//    if (double.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out double oaDate))
+//    {
+//        try
+//        {
+//            parsedDate = DateTime.FromOADate(oaDate);
+//            return parsedDate.Date.ToLocalTime();
+//        }
+//        catch
+//        {
+//            return null;
+//        }
+//    }
+
+//    return null;
+//}
+//private static double? ParseExcelDouble(string value)
+//{
+//    if (string.IsNullOrWhiteSpace(value))
+//        return null;
+
+//    value = value.Trim();
+
+//    if (string.Equals(value, "початок", StringComparison.OrdinalIgnoreCase))
+//        return null;
+
+//    value = value.Replace(" ", "");
+
+//    if (double.TryParse(value, NumberStyles.Any, new CultureInfo("uk-UA"), out double parsedUa))
+//        return parsedUa;
+
+//    if (double.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out double parsedInvariant))
+//        return parsedInvariant;
+
+//    var normalized = value.Replace(',', '.');
+//    if (double.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out double parsedNormalized))
+//        return parsedNormalized;
+
+//    return null;
+//}
 
 //string filePath = @"C:\Users\user\Documents\Пробіги\Пробіг загальний.xlsx";
 //using (var workbook = new XLWorkbook(filePath))
@@ -1098,3 +1786,5 @@ namespace KTRED_mileage
 //        await _dbContext.Trolleybuses.InsertManyAsync(newTrolleybuses);
 //    }
 //}
+
+

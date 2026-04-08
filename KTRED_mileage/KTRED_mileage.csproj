@@ -30,6 +30,11 @@
 
 	<ItemGroup>
 		<None Remove="icon.ico" />
+		<None Remove="шаблон.docx" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="шаблон.docx" />
 	</ItemGroup>
 
 	<ItemGroup>
