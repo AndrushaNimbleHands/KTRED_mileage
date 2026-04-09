@@ -1546,6 +1546,100 @@ namespace KTRED_mileage
                     MessageBoxImage.Error);
             }
         }
+
+        private async void TyreAnalyticsButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var tyres = await _dbContext.Tyres.Find(_ => true).ToListAsync();
+                var operations = await _dbContext.TyreOperations.Find(_ => true).ToListAsync();
+
+                int upTo60 = 0;
+                int from60To80 = 0;
+                int from80To100 = 0;
+                int above100 = 0;
+                int withoutMileage = 0;
+
+                foreach (var tyre in tyres)
+                {
+                    var tyreOperations = operations
+                        .Where(o => o.tyreId == tyre.id)
+                        .OrderBy(o => o.rowNo)
+                        .ToList();
+
+                    if (tyreOperations.Count == 0)
+                    {
+                        withoutMileage++;
+                        continue;
+                    }
+
+                    double? totalMileage = GetTyreCurrentTotalMileage(tyreOperations);
+
+                    if (totalMileage == null)
+                    {
+                        withoutMileage++;
+                        continue;
+                    }
+
+                    if (totalMileage < 60000)
+                        upTo60++;
+                    else if (totalMileage < 80000)
+                        from60To80++;
+                    else if (totalMileage < 100000)
+                        from80To100++;
+                    else
+                        above100++;
+                }
+
+                var sb = new StringBuilder();
+                sb.AppendLine("Аналітика шин:");
+                sb.AppendLine();
+                sb.AppendLine($"До 60 тис.: {upTo60}");
+                sb.AppendLine($"60–80 тис.: {from60To80}");
+                sb.AppendLine($"80–100 тис.: {from80To100}");
+                sb.AppendLine($"Понад 100 тис.: {above100}");
+                sb.AppendLine($"Без визначеного пробігу: {withoutMileage}");
+
+                MessageBox.Show(
+                    sb.ToString(),
+                    "Аналітика шин",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Помилка під час формування аналітики:\n{ex.Message}",
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+
+        }
+        private static double? GetTyreCurrentTotalMileage(List<TyreOperation> operations)
+        {
+            if (operations == null || operations.Count == 0)
+                return null;
+
+            var ordered = operations
+                .OrderBy(o => o.rowNo)
+                .ToList();
+
+            var last = ordered.Last();
+
+            bool isTechnicalRow =
+                string.IsNullOrWhiteSpace(last.trolleybusInventoryNumber) &&
+                string.IsNullOrWhiteSpace(last.installPosition) &&
+                last.installDate == null &&
+                last.removeDate == null &&
+                last.mileagePeriod == null &&
+                last.mileageTotal != null;
+
+            if (isTechnicalRow)
+                return last.mileageTotal;
+
+            return (last.mileageTotal ?? 0) + (last.mileagePeriod ?? 0);
+        }
     }
 
 }

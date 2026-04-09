@@ -1634,6 +1634,7 @@
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
@@ -1643,7 +1644,7 @@
                                             <TextBox x:Name="TyreSearchNumberTextBox" 
                                                      Grid.Column="0" 
                                                      Grid.Row="1" 
-                                                     Width="220" 
+                                                     Width="150" 
                                                      Height="36" 
                                                      VerticalAlignment="Center" 
                                                      Text="{Binding TyreSearchText, UpdateSourceTrigger=PropertyChanged}" 
@@ -1674,7 +1675,7 @@
                                                     Height="36"
                                                     Margin="12,0,0,0"
                                                     Click="ClearTyreSelectionButton_Click"/>
-                                            <Button Grid.Column="3"  Grid.Row="0"
+                                            <Button Grid.Column="4"  Grid.Row="0"
                                                     x:Name="OpenTyreAddButton"
                                                     Content="Нова шина"
                                                     Style="{StaticResource PrimaryButton}"
@@ -1682,6 +1683,14 @@
                                                     Height="36"
                                                     Margin="12,0,0,10"
                                                     Click="OpenTyreAddButton_Click"/>
+                                            <Button Grid.Column="4"  Grid.Row="1"
+                                                    x:Name="TyreAnalyticsButton"
+                                                    Content="Аналітика"
+                                                    Style="{StaticResource PrimaryButton}"
+                                                    Width="120"
+                                                    Height="36"
+                                                    Margin="12,0,0,10"
+                                                    Click="TyreAnalyticsButton_Click"/>
                                         </Grid>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
