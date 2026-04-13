@@ -567,10 +567,31 @@
     <Style x:Key="TyreCompactGrid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
         <Setter Property="RowHeight" Value="34"/>
         <Setter Property="FontSize" Value="13"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
     </Style>
 
     <Style x:Key="TyreCompactHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource CenteredHeaderStyle}">
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="6,4"/>
+    </Style>
+
+    <Style x:Key="TyreCompactCellStyle" TargetType="DataGridCell">
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="TextBlock.TextAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="6,0"/>
+    </Style>
+
+    <Style x:Key="TyreCompactCenteredTextStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="TyreCompactLeftTextStyle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="TextAlignment" Value="Left"/>
     </Style>
 </ResourceDictionary>

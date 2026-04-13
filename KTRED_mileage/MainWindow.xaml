@@ -2035,31 +2035,36 @@
                                            Style="{StaticResource TitleText}"/>
 
                                 <DataGrid x:Name="TyreOperationsDataGrid"
-                                            ItemsSource="{Binding TyreOperations}"
-                                            Style="{StaticResource TyreCompactGrid}"
-                                            AutoGenerateColumns="False"
-                                            CanUserAddRows="False"
-                                            Height="320"
-                                            ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                            ColumnHeaderStyle="{StaticResource TyreCompactHeaderStyle}">
+                                          ItemsSource="{Binding TyreOperations}"
+                                          Style="{StaticResource TyreCompactGrid}"
+                                          CellStyle="{StaticResource TyreCompactCellStyle}"
+                                          AutoGenerateColumns="False"
+                                          CanUserAddRows="False"
+                                          Height="320"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          ColumnHeaderStyle="{StaticResource TyreCompactHeaderStyle}">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="№з/п"
                                                             Binding="{Binding rowNo}"
                                                             Width="60"
-                                                            IsReadOnly="True"/>
+                                                            IsReadOnly="True"
+                                                            ElementStyle="{StaticResource TyreCompactCenteredTextStyle}"/>
 
                                         <DataGridTextColumn Header="Інв. № тролейбуса"
                                                             Binding="{Binding trolleybusInventoryNumber, UpdateSourceTrigger=PropertyChanged}"
-                                                            Width="120"/>
+                                                            Width="120"
+                                                            ElementStyle="{StaticResource TyreCompactCenteredTextStyle}"/>
 
                                         <DataGridTextColumn Header="Позиція"
                                                             Binding="{Binding installPosition, UpdateSourceTrigger=PropertyChanged}"
-                                                            Width="90"/>
+                                                            Width="90"
+                                                            ElementStyle="{StaticResource TyreCompactCenteredTextStyle}"/>
 
                                         <DataGridTemplateColumn Header="Дата поставки" Width="115">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding installDate, StringFormat=dd.MM.yyyy}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding installDate, StringFormat=dd.MM.yyyy}"
+                                                                Style="{StaticResource TyreCompactCenteredTextStyle}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                             <DataGridTemplateColumn.CellEditingTemplate>
@@ -2073,7 +2078,8 @@
                                         <DataGridTemplateColumn Header="Дата зняття" Width="115">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding removeDate, StringFormat=dd.MM.yyyy}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding removeDate, StringFormat=dd.MM.yyyy}"
+                                                                Style="{StaticResource TyreCompactCenteredTextStyle}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                             <DataGridTemplateColumn.CellEditingTemplate>
@@ -2087,14 +2093,17 @@
                                         <DataGridTemplateColumn Header="Пробіг за період" Width="110">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding mileagePeriod, StringFormat={}{0:0.0}}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding mileagePeriod, StringFormat={}{0:0.0}}"
+                                                                Style="{StaticResource TyreCompactCenteredTextStyle}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                             <DataGridTemplateColumn.CellEditingTemplate>
                                                 <DataTemplate>
                                                     <TextBox Style="{StaticResource TyreCompactInput}"
                                                              Text="{Binding mileagePeriod, StringFormat={}{0:0.0}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                             TextChanged="TyreOperationsMileagePeriod_TextChanged"/>
+                                                             TextChanged="TyreOperationsMileagePeriod_TextChanged"
+                                                             HorizontalContentAlignment="Center"
+                                                             TextAlignment="Center"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellEditingTemplate>
                                         </DataGridTemplateColumn>
@@ -2102,11 +2111,13 @@
                                         <DataGridTextColumn Header="Загальний пробіг"
                                                             Binding="{Binding mileageTotal, StringFormat={}{0:0.0}, TargetNullValue=початок}"
                                                             Width="120"
-                                                            IsReadOnly="True"/>
+                                                            IsReadOnly="True"
+                                                            ElementStyle="{StaticResource TyreCompactCenteredTextStyle}"/>
 
                                         <DataGridTextColumn Header="Причина заміни"
                                                             Binding="{Binding replacementReason, UpdateSourceTrigger=PropertyChanged}"
-                                                            Width="*"/>
+                                                            Width="*"
+                                                            ElementStyle="{StaticResource TyreCompactLeftTextStyle}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
 
@@ -2175,21 +2186,22 @@
                                                  Text="{Binding CurrentTyreOperation.replacementReason, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource TyreCompactInput}"/>
                                     </StackPanel>
-
+                                    
                                     <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,0">
-                                        <TextBlock Text="Дата поставки" Style="{StaticResource TyreCompactLabel}"/>
-                                        <DatePicker x:Name="TyreOperationInstallDatePicker"
-                                                    Style="{StaticResource TyreCompactDatePicker}"
-                                                    SelectedDate="{Binding CurrentTyreOperation.installDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,12,0">
                                         <TextBlock Text="Дата зняття" Style="{StaticResource TyreCompactLabel}"/>
                                         <DatePicker x:Name="TyreOperationRemoveDatePicker"
                                                     Style="{StaticResource TyreCompactDatePicker}"
                                                     SelectedDate="{Binding CurrentTyreOperation.removeDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                     IsEnabled="{Binding CanEditRemoveDate}"/>
                                     </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,12,0">
+                                        <TextBlock Text="Дата поставки" Style="{StaticResource TyreCompactLabel}"/>
+                                        <DatePicker x:Name="TyreOperationInstallDatePicker"
+                                                    Style="{StaticResource TyreCompactDatePicker}"
+                                                    SelectedDate="{Binding CurrentTyreOperation.installDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+
 
                                     <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,12,0">
                                         <TextBlock Text="Пробіг за період" Style="{StaticResource TyreCompactLabel}"/>
