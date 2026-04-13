@@ -290,6 +290,19 @@ namespace KTRED_mileage
 
             return existingType != null;
         }
+        public async Task<bool> IsTrolleybusTailNumberExistsAsync(string trolleybusNumber)
+        {
+            if (string.IsNullOrWhiteSpace(trolleybusNumber))
+                return false;
+
+            trolleybusNumber = trolleybusNumber.Trim();
+
+            var existing = await _dbContext.Trolleybuses
+                .Find(tb => tb.tailNumber.ToString() == trolleybusNumber)
+                .FirstOrDefaultAsync();
+
+            return existing != null;
+        }
         public async Task SearchTyreAsync()
         {
             TyreOperations.Clear();

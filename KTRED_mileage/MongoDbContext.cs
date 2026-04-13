@@ -156,5 +156,12 @@ namespace KTRED_mileage
 
             return existingOperation != null;
         }
+        public async Task<Tyre?> GetLastCreatedTyreAsync()
+        {
+            return await Tyres
+                .Find(_ => true)
+                .SortByDescending(t => t.createdAt)
+                .FirstOrDefaultAsync();
+        }
     }
 }

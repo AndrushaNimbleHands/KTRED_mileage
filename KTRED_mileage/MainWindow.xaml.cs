@@ -1081,7 +1081,7 @@ namespace KTRED_mileage
             TyreLastOperationBorder.Visibility = isEditMode ? Visibility.Collapsed : (_viewModel.SelectedTyre != null ? Visibility.Visible : Visibility.Collapsed);
             TyreNewOperationBorder.Visibility = isEditMode ? Visibility.Collapsed : (_viewModel.SelectedTyre != null ? Visibility.Visible : Visibility.Collapsed);
         }
-        private bool ValidateCurrentTyreOperation()
+        private async Task<bool> ValidateCurrentTyreOperation()
         {
             if (_viewModel.SelectedTyre == null)
             {
@@ -1109,6 +1109,7 @@ namespace KTRED_mileage
                     MessageBoxImage.Warning);
                 return false;
             }
+
             if (hasAnyOperations && !_viewModel.HasPendingTechnicalOperation)
             {
                 if (_viewModel.CurrentTyreOperation.mileagePeriod == null || _viewModel.CurrentTyreOperation.mileagePeriod < 0)
@@ -1141,6 +1142,19 @@ namespace KTRED_mileage
             {
                 MessageBox.Show(
                     "Вкажіть інвентарний № тролейбуса.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            bool trolleybusExists = await _viewModel.IsTrolleybusTailNumberExistsAsync(
+                _viewModel.CurrentTyreOperation.trolleybusInventoryNumber);
+
+            if (!trolleybusExists)
+            {
+                MessageBox.Show(
+                    "Тролейбуса з таким номером не існує в базі даних.",
                     "Увага",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -1215,7 +1229,7 @@ namespace KTRED_mileage
 
             return true;
         }
-        private bool ValidateTyreOperationsBeforeSave()
+        private async Task<bool> ValidateTyreOperationsBeforeSave()
         {
             var orderedOperations = _viewModel.TyreOperations
                 .OrderBy(o => o.rowNo)
@@ -1251,7 +1265,20 @@ namespace KTRED_mileage
                 if (string.IsNullOrWhiteSpace(operation.trolleybusInventoryNumber))
                 {
                     MessageBox.Show(
-                        $"У рядку №{operation.rowNo} не вказано інвентарний № тролейбуса.",
+                        $"У рядку №{operation.rowNo} не вказано бортовий № тролейбуса.",
+                        "Помилка",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return false;
+                }
+
+                bool trolleybusExists = await _viewModel.IsTrolleybusTailNumberExistsAsync(
+                    operation.trolleybusInventoryNumber);
+
+                if (!trolleybusExists)
+                {
+                    MessageBox.Show(
+                        $"У рядку №{operation.rowNo} вказано бортовий номер тролейбуса, якого немає в базі даних.",
                         "Помилка",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
@@ -1396,7 +1423,7 @@ namespace KTRED_mileage
             if (!ValidateTyreBeforeSave())
                 return;
 
-            if (!ValidateTyreOperationsBeforeSave())
+            if (!await ValidateTyreOperationsBeforeSave())
                 return;
 
             await _viewModel.SaveEditedTyreDataAsync();
@@ -1416,7 +1443,7 @@ namespace KTRED_mileage
         }
         private async void SaveTyreOperationButton_Click(object sender, RoutedEventArgs e)
         {
-            if (!ValidateCurrentTyreOperation())
+            if (!await ValidateCurrentTyreOperation())
                 return;
 
             await _viewModel.SaveCurrentTyreOperationAsync();
@@ -1445,19 +1472,21 @@ namespace KTRED_mileage
         {
             return cell?.GetString()?.Trim() ?? string.Empty;
         }
-        private void OpenTyreAddButton_Click(object sender, RoutedEventArgs e)
+        private async void OpenTyreAddButton_Click(object sender, RoutedEventArgs e)
         {
             TyreAddBorder.Visibility = Visibility.Visible;
-
-            TyreInfoBorder.Visibility = Visibility.Collapsed;
-            TyreLastOperationBorder.Visibility = Visibility.Collapsed;
-            TyreEditBorder.Visibility = Visibility.Collapsed;
-            TyreHistoryBorder.Visibility = Visibility.Collapsed;
-            TyreNewOperationBorder.Visibility = Visibility.Collapsed;
+            await PrepareNewTyreFormAsync();
         }
         private void CancelNewTyreButton_Click(object sender, RoutedEventArgs e)
         {
             TyreAddBorder.Visibility = Visibility.Collapsed;
+
+            NewTyreNumberTextBox.Text = string.Empty;
+            NewTyreConditionTextBox.Text = string.Empty;
+            NewTyreSizeTextBox.Text = string.Empty;
+            NewTyreModelTextBox.Text = string.Empty;
+            NewTyreSortTextBox.Text = string.Empty;
+            NewTyreSerialNumberTextBox.Text = string.Empty;
         }
         private async void SaveNewTyreButton_Click(object sender, RoutedEventArgs e)
         {
@@ -1466,7 +1495,7 @@ namespace KTRED_mileage
                 string.IsNullOrWhiteSpace(NewTyreSizeTextBox.Text))
             {
                 MessageBox.Show(
-                    "Заповніть обов’язкові поля шини.",
+                    "Заповніть поля шини.",
                     "Увага",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
@@ -1484,6 +1513,7 @@ namespace KTRED_mileage
             };
 
             await _dbContext.AddTyreAsync(tyre);
+            await PrepareNewTyreFormAsync();
 
             MessageBox.Show(
                 "Шину додано.",
@@ -1499,6 +1529,7 @@ namespace KTRED_mileage
             NewTyreModelTextBox.Text = "";
             NewTyreSortTextBox.Text = "";
             NewTyreSerialNumberTextBox.Text = "";
+
         }
         private void ClearTyreExportNumbersButton_Click(object sender, RoutedEventArgs e)
         {
@@ -1546,7 +1577,6 @@ namespace KTRED_mileage
                     MessageBoxImage.Error);
             }
         }
-
         private async void TyreAnalyticsButton_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -1639,6 +1669,32 @@ namespace KTRED_mileage
                 return last.mileageTotal;
 
             return (last.mileageTotal ?? 0) + (last.mileagePeriod ?? 0);
+        }
+        private async Task PrefillNewTyreFormFromLastTyreAsync()
+        {
+            var lastTyre = await _dbContext.GetLastCreatedTyreAsync();
+
+            if (lastTyre == null)
+            {
+                NewTyreConditionTextBox.Text = string.Empty;
+                NewTyreSizeTextBox.Text = string.Empty;
+                NewTyreModelTextBox.Text = string.Empty;
+                NewTyreSortTextBox.Text = string.Empty;
+                NewTyreSerialNumberTextBox.Text = string.Empty;
+                return;
+            }
+
+            NewTyreConditionTextBox.Text = lastTyre.condition ?? string.Empty;
+            NewTyreSizeTextBox.Text = lastTyre.size ?? string.Empty;
+            NewTyreModelTextBox.Text = lastTyre.model ?? string.Empty;
+            NewTyreSortTextBox.Text = lastTyre.sort ?? string.Empty;
+            NewTyreSerialNumberTextBox.Text = lastTyre.serialNumber ?? string.Empty;
+        }
+        private async Task PrepareNewTyreFormAsync()
+        {
+            NewTyreNumberTextBox.Text = string.Empty;
+            await PrefillNewTyreFormFromLastTyreAsync();
+            NewTyreNumberTextBox.Focus();
         }
     }
 
