@@ -686,66 +686,6 @@ namespace KTRED_mileage
                 .ThenBy(t => TyreWordBucketService.ExtractTyreNumericPart(t.number))
                 .ToList();
         }
-        public async Task<string> ExportTyresToWordAsync()
-        {
-            var rawInput = TyreExportNumbersText?.Trim();
-
-            if (string.IsNullOrWhiteSpace(rawInput))
-                throw new Exception("Введіть номер шини.");
-
-            string rootFolder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "Картки врахування шин");
-
-            var tyreNumbers = TyreWordBucketService.ParseTyreInput(rawInput);
-            var requestedTyres = await LoadTyresByNumbersAsync(tyreNumbers);
-
-            if (requestedTyres.Count == 0)
-                throw new Exception("Жодної шини за введеними номерами не знайдено.");
-
-            var foundNumbers = requestedTyres
-                .Select(t => TyreWordBucketService.NormalizeTyreNumber(t.number))
-                .ToHashSet();
-
-            var missingNumbers = tyreNumbers
-                .Select(TyreWordBucketService.NormalizeTyreNumber)
-                .Where(n => !foundNumbers.Contains(n))
-                .ToList();
-
-            if (missingNumbers.Count > 0)
-            {
-                throw new Exception(
-                    "У базі не знайдено такі шини:\n" +
-                    string.Join(", ", missingNumbers));
-            }
-
-            var targets = TyreWordBucketService.BuildBucketTargets(rootFolder, requestedTyres);
-
-            int filesCount = 0;
-
-            foreach (var target in targets)
-            {
-                var existingTyres = LoadBucketTyresFromMeta(target.MetaFilePath);
-
-                var mergedTyres = existingTyres
-                    .Union(target.RequestedTyres.Select(TyreWordBucketService.NormalizeTyreNumber))
-                    .OrderBy(x => TyreWordBucketService.ExtractTyrePrefix(x))
-                    .ThenBy(x => TyreWordBucketService.ExtractTyreNumericPart(x))
-                    .ToList();
-
-                var cards = await LoadTyreCardsForBucketAsync(mergedTyres);
-
-                if (cards.Count == 0)
-                    continue;
-
-                WordTyreDocumentService.BuildTyreDocument(target.FilePath, cards);
-                SaveBucketTyresToMeta(target.MetaFilePath, mergedTyres);
-
-                filesCount++;
-            }
-
-            return $"Готово. Оновлено/створено файлів: {filesCount}";
-        }
         private async Task<List<TyreCardExportData>> LoadTyreCardsForBucketAsync(IEnumerable<string> tyreNumbers)
         {
             var normalizedNumbers = tyreNumbers
@@ -827,6 +767,93 @@ namespace KTRED_mileage
             });
 
             File.WriteAllText(metaFilePath, json);
+        }
+        private async Task<List<Tyre>> LoadAllTyresAsync()
+        {
+            var tyres = await _dbContext.Tyres
+                .Find(_ => true)
+                .ToListAsync();
+
+            return tyres
+                .OrderBy(t => TyreWordBucketService.ExtractTyrePrefix(t.number))
+                .ThenBy(t => TyreWordBucketService.ExtractTyreNumericPart(t.number))
+                .ToList();
+        }
+        public async Task<string> ExportTyresToWordAsync()
+        {
+            var rawInput = TyreExportNumbersText?.Trim();
+
+            if (string.IsNullOrWhiteSpace(rawInput))
+                throw new Exception("Введіть номер шини.");
+
+            var tyreNumbers = TyreWordBucketService.ParseTyreInput(rawInput);
+            var requestedTyres = await LoadTyresByNumbersAsync(tyreNumbers);
+
+            if (requestedTyres.Count == 0)
+                throw new Exception("Жодної шини за введеними номерами не знайдено.");
+
+            var foundNumbers = requestedTyres
+                .Select(t => TyreWordBucketService.NormalizeTyreNumber(t.number))
+                .ToHashSet();
+
+            var missingNumbers = tyreNumbers
+                .Select(TyreWordBucketService.NormalizeTyreNumber)
+                .Where(n => !foundNumbers.Contains(n))
+                .ToList();
+
+            if (missingNumbers.Count > 0)
+            {
+                throw new Exception(
+                    "У базі не знайдено такі шини:\n" +
+                    string.Join(", ", missingNumbers));
+            }
+
+            return await ExportTyresToWordInternalAsync(requestedTyres);
+        }
+        public async Task<string> ExportAllTyresToWordAsync()
+        {
+            var requestedTyres = await LoadAllTyresAsync();
+
+            if (requestedTyres.Count == 0)
+                throw new Exception("У базі даних немає шин для експорту.");
+
+            return await ExportTyresToWordInternalAsync(requestedTyres);
+        }
+        private async Task<string> ExportTyresToWordInternalAsync(List<Tyre> requestedTyres)
+        {
+            string rootFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "Картки врахування шин");
+
+            if (requestedTyres == null || requestedTyres.Count == 0)
+                throw new Exception("Немає шин для експорту.");
+
+            var targets = TyreWordBucketService.BuildBucketTargets(rootFolder, requestedTyres);
+
+            int filesCount = 0;
+
+            foreach (var target in targets)
+            {
+                var existingTyres = LoadBucketTyresFromMeta(target.MetaFilePath);
+
+                var mergedTyres = existingTyres
+                    .Union(target.RequestedTyres.Select(TyreWordBucketService.NormalizeTyreNumber))
+                    .OrderBy(x => TyreWordBucketService.ExtractTyrePrefix(x))
+                    .ThenBy(x => TyreWordBucketService.ExtractTyreNumericPart(x))
+                    .ToList();
+
+                var cards = await LoadTyreCardsForBucketAsync(mergedTyres);
+
+                if (cards.Count == 0)
+                    continue;
+
+                WordTyreDocumentService.BuildTyreDocument(target.FilePath, cards);
+                SaveBucketTyresToMeta(target.MetaFilePath, mergedTyres);
+
+                filesCount++;
+            }
+
+            return $"Готово. Оновлено/створено файлів: {filesCount}";
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

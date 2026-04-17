@@ -1689,7 +1689,7 @@
                                                     Style="{StaticResource PrimaryButton}"
                                                     Width="120"
                                                     Height="36"
-                                                    Margin="12,0,0,10"
+                                                    Margin="12,0,0,0"
                                                     Click="TyreAnalyticsButton_Click"/>
                                         </Grid>
                                     </StackPanel>
@@ -1698,8 +1698,10 @@
                                                     Style="{StaticResource TitleText}"/>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="10"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
@@ -1714,10 +1716,19 @@
                                                      VerticalAlignment="Center"
                                                      TextWrapping="NoWrap"
                                                      Text="{Binding TyreExportNumbersText, UpdateSourceTrigger=PropertyChanged}"/>
-
-                                            <Button x:Name="ExportTyresToWordButton"
+                                            <Button x:Name="ExportAllTyresToWordButton"
                                                     Grid.Row="1"
                                                     Grid.Column="2"
+                                                    Content="Усі шини"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    Width="120"
+                                                    Height="36"
+                                                    Margin="12,0,20,0"
+                                                    Click="ExportAllTyresToWordButton_Click"
+                                                    HorizontalAlignment="Right"/>
+                                            <Button x:Name="ExportTyresToWordButton"
+                                                    Grid.Row="1"
+                                                    Grid.Column="3"
                                                     Content="У Word"
                                                     Style="{StaticResource PrimaryButton}"
                                                     Width="120"
@@ -1728,7 +1739,7 @@
 
                                             <Button x:Name="ClearTyreExportNumbersButton"
                                                     Grid.Row="0"
-                                                    Grid.Column="2"
+                                                    Grid.Column="3"
                                                     Content="Очистити"
                                                     Style="{StaticResource SecondaryButton}"
                                                     Width="120"
@@ -1736,12 +1747,31 @@
                                                     Margin="12,0,20,10"
                                                     Click="ClearTyreExportNumbersButton_Click"
                                                     HorizontalAlignment="Right"/>
-
                                         </Grid>
+                                        <Border x:Name="TyreExportProgressPanel"
+                                                Grid.Row="1"
+                                                Margin="0,12,0,0"
+                                                Style="{StaticResource TyreExportProgressContainer}"
+                                                Visibility="Collapsed">
+                                            <StackPanel>
+                                                <DockPanel LastChildFill="True" Margin="0,0,0,8">
+                                                    <TextBlock x:Name="TyreExportStatusTextBlock"
+                                                               Text="Триває оновлення карток шин..."
+                                                               Style="{StaticResource TyreExportProgressText}"
+                                                               DockPanel.Dock="Left"/>
+
+                                                    <TextBlock Text="Зачекайте..."
+                                                               Style="{StaticResource TyreExportProgressHint}"
+                                                               HorizontalAlignment="Right"/>
+                                                </DockPanel>
+                                                <ProgressBar x:Name="TyreExportProgressBar"
+                                                             IsIndeterminate="True"
+                                                             Style="{StaticResource TyreExportProgressBarStyle}"/>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
-
                         </Border>
                         <Border x:Name="TyreAddBorder"
                                 Style="{StaticResource Card}"
@@ -1825,10 +1855,11 @@
                                 Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock Text="Інформація про шину"
-                   Style="{StaticResource TitleText}"/>
+                                            Style="{StaticResource TitleText}"/>
 
                                 <Grid Margin="0,0,0,4">
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="*"/>
@@ -1879,7 +1910,17 @@
                                         <TextBlock Text="Оновлено" Style="{StaticResource TyreCompactLabel}"/>
                                         <TextBlock Text="{Binding SelectedTyre.updatedAt, StringFormat=dd.MM.yyyy HH:mm}" Style="{StaticResource TyreCompactValue}"/>
                                     </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,0" 
+                                                Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button x:Name="MarkTyreAsScrapButton"
+                                                Content="Утиль"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Width="120"
+                                                Height="36"
+                                                Click="MarkTyreAsScrapButton_Click"/>
+                                    </StackPanel>
                                 </Grid>
+                                            
                             </StackPanel>
                         </Border>
                         <Border x:Name="TyreLastOperationBorder"

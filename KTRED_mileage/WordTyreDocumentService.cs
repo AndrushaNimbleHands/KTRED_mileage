@@ -122,6 +122,27 @@ namespace KTRED_mileage
                 }
             }
         }
+        private static void AppendTextToFirstParagraph(TableCell cell, string textToAppend, bool underline = false)
+        {
+            var firstParagraph = cell.Elements<Paragraph>().FirstOrDefault();
+
+            if (firstParagraph == null)
+            {
+                firstParagraph = new Paragraph();
+                cell.Append(firstParagraph);
+            }
+
+            var runProps = new RunProperties();
+            if (underline)
+                runProps.Append(new Underline { Val = UnderlineValues.Single });
+
+            firstParagraph.Append(
+                new Run(
+                    runProps,
+                    new Text(textToAppend) { Space = SpaceProcessingModeValues.Preserve }
+                )
+            );
+        }
         private static void FillTemplateDocument(WordprocessingDocument document, TyreCardExportData card)
         {
             var body = document.MainDocumentPart!.Document.Body
@@ -134,7 +155,7 @@ namespace KTRED_mileage
                     "Структура шаблону змінена: очікувалось 2 таблиці (шапка + операції).");
 
             FillHeaderTable(tables[0], card);
-            FillOperationsTable(tables[1], card.Operations);
+            FillOperationsTable(tables[1], card.Tyre, card.Operations);
             ReplaceBackgroundTyreNumber(document, card.Tyre.number ?? "");
         }
         private static void FillHeaderTable(Table table, TyreCardExportData card)
@@ -161,58 +182,19 @@ namespace KTRED_mileage
             SetLabeledValue(row1[1], "Сорт - ", card.Tyre.sort);
             SetLabeledValue(row1[2], "Серійний № - ", card.Tyre.serialNumber);
         }
-        private static void AppendTextToFirstParagraph(TableCell cell, string textToAppend, bool underline = false)
-        {
-            var firstParagraph = cell.Elements<Paragraph>().FirstOrDefault();
-
-            if (firstParagraph == null)
-            {
-                firstParagraph = new Paragraph();
-                cell.Append(firstParagraph);
-            }
-
-            var runProps = new RunProperties();
-            if (underline)
-                runProps.Append(new Underline { Val = UnderlineValues.Single });
-
-            firstParagraph.Append(
-                new Run(
-                    runProps,
-                    new Text(textToAppend) { Space = SpaceProcessingModeValues.Preserve }
-                )
-            );
-        }
-        private static bool IsSpecialTemplateRow(TableRow row)
-        {
-            if (row == null)
-                return false;
-
-            if (row.Descendants<DocumentFormat.OpenXml.Wordprocessing.Picture>().Any())
-                return true;
-
-            if (row.Descendants<OVML.Shape>().Any())
-                return true;
-
-            if (row.InnerText.Contains("шина"))
-                return true;
-
-            var cells = row.Elements<TableCell>().Count();
-            if (cells < 8)
-                return true;
-
-            return false;
-        }
-        private static void FillOperationsTable(Table table, List<TyreOperation> operations)
+        private static void FillOperationsTable(Table table, Tyre tyre, List<TyreOperation> operations)
         {
             var rows = table.Elements<TableRow>().ToList();
 
             if (rows.Count < 4)
                 throw new InvalidOperationException("У шаблоні пошкоджена таблиця операцій.");
+
             var templateDataRow = (TableRow)rows[3].CloneNode(true);
 
             TableRow? footerRow = rows
                 .Skip(4)
                 .FirstOrDefault(IsSpecialTemplateRow);
+
             for (int i = rows.Count - 1; i >= 3; i--)
             {
                 var row = rows[i];
@@ -225,11 +207,13 @@ namespace KTRED_mileage
 
                 row.Remove();
             }
+
             var currentRows = table.Elements<TableRow>().ToList();
             if (currentRows.Count > 3 && !IsSpecialTemplateRow(currentRows[3]))
             {
                 currentRows[3].Remove();
             }
+
             OpenXmlElement insertBefore = footerRow ?? table.Elements<TableRow>().Last();
 
             foreach (var operation in operations.OrderBy(x => x.rowNo))
@@ -238,26 +222,12 @@ namespace KTRED_mileage
                 FillOperationRow(newRow, operation);
                 table.InsertBefore(newRow, insertBefore);
             }
-        }
-        private static void SetCellText(TableCell cell, string value)
-        {
-            var paragraph = cell.Elements<Paragraph>().FirstOrDefault();
-            var paragraphProps = paragraph?.ParagraphProperties?.CloneNode(true);
 
-            cell.RemoveAllChildren<Paragraph>();
-
-            var p = new Paragraph();
-
-            if (paragraphProps != null)
-                p.Append(paragraphProps.CloneNode(true));
-
-            p.Append(
-                new Run(
-                    new Text(value ?? "") { Space = SpaceProcessingModeValues.Preserve }
-                )
-            );
-
-            cell.Append(p);
+            if (string.Equals(tyre?.condition?.Trim(), "утильна", StringComparison.OrdinalIgnoreCase))
+            {
+                var scrapRow = CreateScrapRow(templateDataRow);
+                table.InsertBefore(scrapRow, insertBefore);
+            }
         }
         private static void FillOperationRow(TableRow row, TyreOperation operation)
         {
@@ -295,6 +265,46 @@ namespace KTRED_mileage
             SetCellText(cells[5], FormatMileage(operation.mileagePeriod));
             SetCellText(cells[6], operation.mileageTotal == null ? "початок" : FormatMileage(operation.mileageTotal));
             SetCellText(cells[7], operation.replacementReason ?? "");
+        }
+        private static bool IsSpecialTemplateRow(TableRow row)
+        {
+            if (row == null)
+                return false;
+
+            if (row.Descendants<DocumentFormat.OpenXml.Wordprocessing.Picture>().Any())
+                return true;
+
+            if (row.Descendants<OVML.Shape>().Any())
+                return true;
+
+            if (row.InnerText.Contains("шина"))
+                return true;
+
+            var cells = row.Elements<TableCell>().Count();
+            if (cells < 8)
+                return true;
+
+            return false;
+        }
+        private static void SetCellText(TableCell cell, string value)
+        {
+            var paragraph = cell.Elements<Paragraph>().FirstOrDefault();
+            var paragraphProps = paragraph?.ParagraphProperties?.CloneNode(true);
+
+            cell.RemoveAllChildren<Paragraph>();
+
+            var p = new Paragraph();
+
+            if (paragraphProps != null)
+                p.Append(paragraphProps.CloneNode(true));
+
+            p.Append(
+                new Run(
+                    new Text(value ?? "") { Space = SpaceProcessingModeValues.Preserve }
+                )
+            );
+
+            cell.Append(p);
         }
         private static void SetCellValueOnly(TableCell cell, string value)
         {
@@ -341,6 +351,48 @@ namespace KTRED_mileage
             );
 
             cell.Append(p);
+        }
+        private static TableRow CreateScrapRow(TableRow templateRow)
+        {
+            var row = (TableRow)templateRow.CloneNode(true);
+            var cells = row.Elements<TableCell>().ToList();
+
+            if (cells.Count == 0)
+                throw new InvalidOperationException("Шаблонний рядок таблиці не містить клітинок.");
+
+            for (int i = cells.Count - 1; i >= 1; i--)
+            {
+                cells[i].Remove();
+            }
+
+            var firstCell = row.Elements<TableCell>().First();
+
+            var tcPr = firstCell.GetFirstChild<TableCellProperties>();
+            if (tcPr == null)
+            {
+                tcPr = new TableCellProperties();
+                firstCell.PrependChild(tcPr);
+            }
+
+            tcPr.GridSpan = new GridSpan() { Val = cells.Count };
+
+            firstCell.RemoveAllChildren<Paragraph>();
+            firstCell.Append(
+                new Paragraph(
+                    new ParagraphProperties(
+                        new Justification() { Val = JustificationValues.Center }
+                    ),
+                    new Run(
+                        new RunProperties(
+                            new Bold(),
+                            new Caps()
+                        ),
+                        new Text("УТИЛЬ")
+                    )
+                )
+            );
+
+            return row;
         }
         private static void ReplaceBackgroundTyreNumber(WordprocessingDocument document, string tyreNumber)
         {

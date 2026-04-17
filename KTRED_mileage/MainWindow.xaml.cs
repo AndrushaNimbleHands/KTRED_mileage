@@ -1539,6 +1539,8 @@ namespace KTRED_mileage
         {
             try
             {
+                SetTyreExportBusyState(true, "Триває оновлення вибраних карток шин...");
+
                 var result = await _viewModel.ExportTyresToWordAsync();
 
                 string folderPath = System.IO.Path.Combine(
@@ -1576,6 +1578,58 @@ namespace KTRED_mileage
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
+            finally
+            {
+                SetTyreExportBusyState(false);
+            }
+        }
+        private async void ExportAllTyresToWordButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                SetTyreExportBusyState(true, "Триває оновлення всіх карток шин...");
+
+                var result = await _viewModel.ExportAllTyresToWordAsync();
+
+                string folderPath = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "Картки врахування шин");
+
+                var openFolder = MessageBox.Show(
+                    result + "\n\nВідкрити папку з шинами?",
+                    "Готово",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (openFolder == MessageBoxResult.Yes)
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = folderPath,
+                        UseShellExecute = true
+                    });
+                }
+            }
+            catch (IOException)
+            {
+                MessageBox.Show(
+                    "Не вдалося зберегти файл Word.\nЗакрийте відкритий файл і повторіть спробу.",
+                    "Файл зайнятий",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                SetTyreExportBusyState(false);
+            }
         }
         private async void TyreAnalyticsButton_Click(object sender, RoutedEventArgs e)
         {
@@ -1589,9 +1643,16 @@ namespace KTRED_mileage
                 int from80To100 = 0;
                 int above100 = 0;
                 int withoutMileage = 0;
+                int scrapCount = 0;
 
                 foreach (var tyre in tyres)
                 {
+                    if (IsTyreScrap(tyre))
+                    {
+                        scrapCount++;
+                        continue;
+                    }
+
                     var tyreOperations = operations
                         .Where(o => o.tyreId == tyre.id)
                         .OrderBy(o => o.rowNo)
@@ -1624,11 +1685,14 @@ namespace KTRED_mileage
                 var sb = new StringBuilder();
                 sb.AppendLine("Аналітика шин:");
                 sb.AppendLine();
-                sb.AppendLine($"До 60 тис.: {upTo60}");
-                sb.AppendLine($"60–80 тис.: {from60To80}");
-                sb.AppendLine($"80–100 тис.: {from80To100}");
-                sb.AppendLine($"Понад 100 тис.: {above100}");
-                sb.AppendLine($"Без визначеного пробігу: {withoutMileage}");
+                sb.AppendLine($"До 60 тис. - {upTo60}");
+                sb.AppendLine($"60–80 тис. - {from60To80}");
+                sb.AppendLine($"80–100 тис. - {from80To100}");
+                sb.AppendLine($"Понад 100 тис. - {above100}");
+                sb.AppendLine($"Без визначеного пробігу - {withoutMileage}");
+                sb.AppendLine($"Всього: {tyres.Count}");
+                sb.AppendLine($"");
+                sb.AppendLine($"Утильні - {scrapCount}");
 
                 MessageBox.Show(
                     sb.ToString(),
@@ -1644,7 +1708,6 @@ namespace KTRED_mileage
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
-
         }
         private static double? GetTyreCurrentTotalMileage(List<TyreOperation> operations)
         {
@@ -1684,7 +1747,11 @@ namespace KTRED_mileage
                 return;
             }
 
-            NewTyreConditionTextBox.Text = lastTyre.condition ?? string.Empty;
+            NewTyreConditionTextBox.Text =
+                string.Equals(lastTyre.condition?.Trim(), "утильна", StringComparison.OrdinalIgnoreCase)
+                    ? "б/в"
+                    : (lastTyre.condition ?? string.Empty);
+
             NewTyreSizeTextBox.Text = lastTyre.size ?? string.Empty;
             NewTyreModelTextBox.Text = lastTyre.model ?? string.Empty;
             NewTyreSortTextBox.Text = lastTyre.sort ?? string.Empty;
@@ -1696,6 +1763,57 @@ namespace KTRED_mileage
             await PrefillNewTyreFormFromLastTyreAsync();
             NewTyreNumberTextBox.Focus();
         }
+        private static bool IsTyreScrap(Tyre tyre)
+        {
+            return tyre != null &&
+                   string.Equals(tyre.condition?.Trim(), "утильна", StringComparison.OrdinalIgnoreCase);
+        }
+        private async void MarkTyreAsScrapButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_viewModel.SelectedTyre == null)
+            {
+                MessageBox.Show(
+                    "Шину не вибрано.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show(
+                $"Позначити шину {_viewModel.SelectedTyre.number} як утильну?",
+                "Підтвердження",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            _viewModel.SelectedTyre.condition = "утильна";
+            _viewModel.SelectedTyre.updatedAt = DateTime.Now;
+
+            await _dbContext.UpdateTyreAsync(_viewModel.SelectedTyre);
+            await _viewModel.SearchTyreAsync();
+
+            MessageBox.Show(
+                "Шину позначено як утильну.",
+                "Успіх",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        private void SetTyreExportBusyState(bool isBusy, string? statusText = null)
+        {
+            TyreExportProgressPanel.Visibility = isBusy ? Visibility.Visible : Visibility.Collapsed;
+
+            if (!string.IsNullOrWhiteSpace(statusText))
+                TyreExportStatusTextBlock.Text = statusText;
+
+            ExportTyresToWordButton.IsEnabled = !isBusy;
+            ExportAllTyresToWordButton.IsEnabled = !isBusy;
+            ClearTyreExportNumbersButton.IsEnabled = !isBusy;
+            TyreExportNumbersTextBox.IsEnabled = !isBusy;
+        }
+
     }
 
 }
