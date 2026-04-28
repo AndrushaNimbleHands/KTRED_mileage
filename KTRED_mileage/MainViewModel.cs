@@ -904,25 +904,37 @@ namespace KTRED_mileage
             if (string.IsNullOrWhiteSpace(value))
                 return 99;
 
-            var pos = value.Split('-')[0].Trim().ToUpper();
+            var pos = value.Split('-')[0].ToUpper();
 
-            if (pos.Contains("П")) return 0; 
-            if (pos.Contains("С")) return 1;
-            if (pos.Contains("З")) return 2; 
+            if (pos.Length < 2)
+                return 99;
 
-            return 99;
+            char axle = pos[1]; 
+
+            return axle switch
+            {
+                'П' => 0, 
+                'С' => 1, 
+                'З' => 2, 
+                _ => 99
+            };
         }
         private static int GetTyrePositionSideOrder(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
                 return 99;
 
-            var pos = value.Split('-')[0].Trim().ToUpper();
+            var pos = value.Split('-')[0].ToUpper();
 
-            if (pos.StartsWith("Л")) return 0;
-            if (pos.StartsWith("П")) return 1;
+            if (pos.Length == 0)
+                return 99;
 
-            return 99;
+            return pos[0] switch
+            {
+                'Л' => 0,
+                'П' => 1,
+                _ => 99
+            };
         }
         public string GetInstalledTyresInfoFromCache(string trolleybusNumber)
         {
