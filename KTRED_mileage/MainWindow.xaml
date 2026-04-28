@@ -823,8 +823,8 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Border Grid.Column="0"
-                Style="{StaticResource Card}"
-                Margin="0,0,16,0">
+                            Style="{StaticResource Card}"
+                            Margin="0,0,16,0">
 
                         <Grid>
                             <Grid.RowDefinitions>
@@ -880,126 +880,141 @@
                                         Click="EditTrolleybusChooseTrolleybusOkButton_Click"/>
                             </Grid>
 
-                            <StackPanel x:Name="EditTrolleybusInfoPanel"
-                                            Grid.Row="2"
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="2">
+                                <StackPanel x:Name="EditTrolleybusInfoPanel"
                                             Visibility="Collapsed">
+                                    <TextBlock
+                                                Text="Загальна інформація"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Margin="0,0,0,8"/>
 
-                                <TextBlock
-                                        Text="Загальна інформація"
-                                        FontSize="16"
-                                        FontWeight="SemiBold"
-                                        Margin="0,0,0,8"/>
+                                    <Grid Margin="0,0,0,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
 
-                                <Grid Margin="0,0,0,16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
+                                        <TextBlock Text="Бортовий номер:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding TailNumber}" Grid.Row="0" Grid.Column="1"/>
 
-                                    <TextBlock Text="Бортовий номер:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding TailNumber}" Grid.Row="0" Grid.Column="1"/>
+                                        <TextBlock Text="Інвентарний номер:" Grid.Row="1" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding InventoryNumber}" Grid.Row="1" Grid.Column="1"/>
 
-                                    <TextBlock Text="Інвентарний номер:" Grid.Row="1" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding InventoryNumber}" Grid.Row="1" Grid.Column="1"/>
+                                        <TextBlock Text="Тип:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding Type}" Grid.Row="2" Grid.Column="1"/>
 
-                                    <TextBlock Text="Тип:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding Type}" Grid.Row="2" Grid.Column="1"/>
-
-                                    <TextBlock Text="Дата введення в експлуатацію:" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding StartDate}" Grid.Row="3" Grid.Column="1"/>
-                                </Grid>
-
-                                <TextBlock
-                                        Text="Пробіги"
-                                        FontSize="16"
-                                        FontWeight="SemiBold"
-                                        Margin="0,0,0,8"/>
-
-                                <Grid Margin="0,0,0,16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock Text="За місяць:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding MonthMileage}" Grid.Row="0" Grid.Column="1"/>
-
-                                    <TextBlock Text="Між ТО-2:" Grid.Row="1" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding To2Mileage}" Grid.Row="1" Grid.Column="1"/>
-
-                                    <TextBlock Text="Між СР-2:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding Sr2Mileage}" Grid.Row="2" Grid.Column="1"/>
-
-                                    <TextBlock Text="Загальний:" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding GeneralMileage}" Grid.Row="3" Grid.Column="1"/>
-                                </Grid>
-
-                                <TextBlock
-                                        Text="Дати"
-                                        FontSize="16"
-                                        FontWeight="SemiBold"
-                                        Margin="0,16,0,8"/>
-
-                                <Grid Margin="0,0,0,16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-
-                                    <TextBlock Text="Дата останнього ТО-2:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding LastTo2Date}" Grid.Row="0" Grid.Column="1"/>
-
-                                    <TextBlock Text="Дата останнього СР-2:" Grid.Row="1" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding LastSr2Date}" Grid.Row="1" Grid.Column="1"/>
-
-                                    <TextBlock Text="ТО-2 наступного місяця:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding NextMonthTo2}" Grid.Row="2" Grid.Column="1"/>
-                                    
-                                    <TextBlock Text="В ремонті (або очікуванні):" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
-                                    <TextBlock Text="{Binding InRepair}" Grid.Row="3" Grid.Column="1"/>
-                                </Grid>
-
-                                <TextBlock
-                                        Text="Системна інформація"
-                                        FontSize="16"
-                                        FontWeight="SemiBold"
-                                        Margin="0,16,0,8"/>
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Дата введення в експлуатацію:" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding StartDate}" Grid.Row="3" Grid.Column="1"/>
+                                    </Grid>
 
                                     <TextBlock
-                                            Text="Дата останнього редагування:"
-                                            Grid.Column="0"
-                                            Margin="0,0,8,4"/>
+                                                Text="Пробіги"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Margin="0,0,0,8"/>
+
+                                    <Grid Margin="0,0,0,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Text="За місяць:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding MonthMileage}" Grid.Row="0" Grid.Column="1"/>
+
+                                        <TextBlock Text="Між ТО-2:" Grid.Row="1" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding To2Mileage}" Grid.Row="1" Grid.Column="1"/>
+
+                                        <TextBlock Text="Між СР-2:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding Sr2Mileage}" Grid.Row="2" Grid.Column="1"/>
+
+                                        <TextBlock Text="Загальний:" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding GeneralMileage}" Grid.Row="3" Grid.Column="1"/>
+                                    </Grid>
 
                                     <TextBlock
-                                            Text="{Binding LastEditDate}"
-                                            Grid.Column="1"/>
-                                </Grid>
+                                                Text="Дати"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Margin="0,16,0,8"/>
 
-                            </StackPanel>
+                                    <Grid Margin="0,0,0,16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Text="Дата останнього ТО-2:" Grid.Row="0" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding LastTo2Date}" Grid.Row="0" Grid.Column="1"/>
+
+                                        <TextBlock Text="Дата останнього СР-2:" Grid.Row="1" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding LastSr2Date}" Grid.Row="1" Grid.Column="1"/>
+
+                                        <TextBlock Text="ТО-2 наступного місяця:" Grid.Row="2" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding NextMonthTo2}" Grid.Row="2" Grid.Column="1"/>
+
+                                        <TextBlock Text="В ремонті (або очікуванні):" Grid.Row="3" Grid.Column="0" Margin="0,0,8,4"/>
+                                        <TextBlock Text="{Binding InRepair}" Grid.Row="3" Grid.Column="1"/>
+                                    </Grid>
+
+                                    <TextBlock
+                                                Text="Встановлені шини"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Margin="0,16,0,8"/>
+                                    <Grid>
+                                        <TextBlock
+                                                Text="{Binding InstalledTyresInfo}"
+                                                TextWrapping="NoWrap"
+                                                FontSize="14"
+                                                FontFamily="Consolas"
+                                                Foreground="{StaticResource TextMain}"/>
+                                    </Grid>
+
+                                    <TextBlock
+                                                Text="Системна інформація"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Margin="0,16,0,8"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock
+                                                    Text="Дата останнього редагування:"
+                                                    Grid.Column="0"
+                                                    Margin="0,0,8,4"/>
+
+                                        <TextBlock
+                                                Text="{Binding LastEditDate}"
+                                                Grid.Column="1"/>
+                                    </Grid>
+
+                                </StackPanel>
+                            </ScrollViewer>
+                            
 
                             <StackPanel Grid.Row="3"
                                     Orientation="Horizontal"

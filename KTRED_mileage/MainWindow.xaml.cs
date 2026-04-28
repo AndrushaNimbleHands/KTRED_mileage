@@ -335,6 +335,7 @@ namespace KTRED_mileage
                 var trolleybus = EditTrolleybusChooseTrolleybusCombobox.SelectedItem != null  ?
                      FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.SelectedItem)) :
                      FindTrolleybus(Convert.ToInt32(EditTrolleybusChooseTrolleybusCombobox.Text));
+                string tyresInfo = _viewModel.GetInstalledTyresInfoFromCache(trolleybus.tailNumber.ToString());
                 context = new
                 {
                     TailNumber = trolleybus.tailNumber,
@@ -349,7 +350,8 @@ namespace KTRED_mileage
                     GeneralMileage = $"{trolleybus.generalMileage} км",
                     LastEditDate = trolleybus.lastEditDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss"),
                     LastTo2Date = trolleybus.lastTo2Date.ToLocalTime().ToString("dd.MM.yyyy"),
-                    LastSr2Date = trolleybus.lastSr2Date.ToLocalTime().ToString("dd.MM.yyyy")
+                    LastSr2Date = trolleybus.lastSr2Date.ToLocalTime().ToString("dd.MM.yyyy"),
+                    InstalledTyresInfo = tyresInfo
                 };
 
             }
@@ -1063,7 +1065,6 @@ namespace KTRED_mileage
             }
 
         }
-        
         private void UpdateTyreBlocksVisibility(bool hasTyre)
         {
             var visibility = hasTyre ? Visibility.Visible : Visibility.Collapsed;
@@ -1427,6 +1428,7 @@ namespace KTRED_mileage
                 return;
 
             await _viewModel.SaveEditedTyreDataAsync();
+            await _viewModel.LoadInstalledTyresCacheAsync();
 
             SetTyreEditMode(false);
 
@@ -1447,6 +1449,7 @@ namespace KTRED_mileage
                 return;
 
             await _viewModel.SaveCurrentTyreOperationAsync();
+            await _viewModel.LoadInstalledTyresCacheAsync();
 
             MessageBox.Show(
                 "Операцію додано.",
@@ -1513,6 +1516,7 @@ namespace KTRED_mileage
             };
 
             await _dbContext.AddTyreAsync(tyre);
+            await _viewModel.LoadInstalledTyresCacheAsync();
             await PrepareNewTyreFormAsync();
 
             MessageBox.Show(

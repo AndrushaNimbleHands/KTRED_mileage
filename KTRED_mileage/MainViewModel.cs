@@ -32,7 +32,8 @@ namespace KTRED_mileage
         private ObservableCollection<TyreOperation> _tyreOperations;
         private bool _hasPendingTechnicalOperation;
         private string _tyreExportNumbersText;
-
+        private Dictionary<string, string> _installedTyresByTrolleybus = new();
+        public bool IsTyresCacheLoaded { get; private set; }
         public string TyreExportNumbersText
         {
             get => _tyreExportNumbersText;
@@ -178,6 +179,7 @@ namespace KTRED_mileage
             _ = LoadTrolleybusesAsync();
             _ = LoadTrolleybusTypesAsync();
             _ = LoadTrolleybusTypeNamesAsync();
+            _ = LoadInstalledTyresCacheAsync();
         }
 
         private async Task InitializeAsync()
@@ -855,11 +857,93 @@ namespace KTRED_mileage
 
             return $"Готово. Оновлено/створено файлів: {filesCount}";
         }
+        public async Task LoadInstalledTyresCacheAsync()
+        {
+            IsTyresCacheLoaded = false;
+
+            var tyres = await _dbContext.Tyres.Find(_ => true).ToListAsync();
+            var operations = await _dbContext.TyreOperations.Find(_ => true).ToListAsync();
+
+            var result = new Dictionary<string, List<string>>();
+            foreach (var tyre in tyres)
+            {
+                var lastOperation = operations
+                    .Where(o => o.tyreId == tyre.id)
+                    .Where(o =>
+                        !string.IsNullOrWhiteSpace(o.trolleybusInventoryNumber) &&
+                        !string.IsNullOrWhiteSpace(o.installPosition) &&
+                        o.installDate != null)
+                    .OrderByDescending(o => o.rowNo)
+                    .FirstOrDefault();
+
+                if (lastOperation == null)
+                    continue;
+
+                if (lastOperation.removeDate != null)
+                    continue;
+
+                var trolleybusNumber = lastOperation.trolleybusInventoryNumber.Trim();
+
+                if (!result.ContainsKey(trolleybusNumber))
+                    result[trolleybusNumber] = new List<string>();
+
+                result[trolleybusNumber].Add($"{lastOperation.installPosition}-{tyre.number}");
+            }
+
+            _installedTyresByTrolleybus = result.ToDictionary(x => x.Key, x => string.Join("\n", x.Value
+                .OrderBy(v => GetTyrePositionAxleOrder(v)) 
+                .ThenBy(v => GetTyrePositionSideOrder(v)) 
+                .Select(v => { 
+                    var parts = v.Split('-'); 
+                    return parts.Length >= 2 ? $"{parts[0].PadRight(4)} {parts[1]}" : v; })) );
+
+            IsTyresCacheLoaded = true;
+        }
+        private static int GetTyrePositionAxleOrder(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return 99;
+
+            var pos = value.Split('-')[0].Trim().ToUpper();
+
+            if (pos.Contains("П")) return 0; 
+            if (pos.Contains("С")) return 1;
+            if (pos.Contains("З")) return 2; 
+
+            return 99;
+        }
+        private static int GetTyrePositionSideOrder(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return 99;
+
+            var pos = value.Split('-')[0].Trim().ToUpper();
+
+            if (pos.StartsWith("Л")) return 0;
+            if (pos.StartsWith("П")) return 1;
+
+            return 99;
+        }
+        public string GetInstalledTyresInfoFromCache(string trolleybusNumber)
+        {
+            if (!IsTyresCacheLoaded)
+                return "Шини ще завантажуються...";
+
+            if (string.IsNullOrWhiteSpace(trolleybusNumber))
+                return "Шини не знайдено.";
+
+            trolleybusNumber = trolleybusNumber.Trim();
+
+            return _installedTyresByTrolleybus.TryGetValue(trolleybusNumber, out var info)
+                ? info
+                : "Шини не знайдено.";
+        }
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+
     }
 }
