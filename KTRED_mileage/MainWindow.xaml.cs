@@ -1642,11 +1642,11 @@ namespace KTRED_mileage
                 var tyres = await _dbContext.Tyres.Find(_ => true).ToListAsync();
                 var operations = await _dbContext.TyreOperations.Find(_ => true).ToListAsync();
 
-                int upTo60 = 0;
-                int from60To80 = 0;
-                int from80To100 = 0;
-                int above100 = 0;
-                int withoutMileage = 0;
+                int upTo60 = 0, upTo60Active = 0;
+                int from60To80 = 0, from60To80Active = 0;
+                int from80To100 = 0, from80To100Active = 0;
+                int above100 = 0, above100Active = 0;
+                int withoutMileage = 0, withoutMileageActive = 0;
                 int scrapCount = 0;
 
                 foreach (var tyre in tyres)
@@ -1662,9 +1662,15 @@ namespace KTRED_mileage
                         .OrderBy(o => o.rowNo)
                         .ToList();
 
+                    bool isCurrentlyInstalled = IsTyreCurrentlyInstalled(tyreOperations);
+
                     if (tyreOperations.Count == 0)
                     {
                         withoutMileage++;
+
+                        if (isCurrentlyInstalled)
+                            withoutMileageActive++;
+
                         continue;
                     }
 
@@ -1673,29 +1679,71 @@ namespace KTRED_mileage
                     if (totalMileage == null)
                     {
                         withoutMileage++;
+
+                        if (isCurrentlyInstalled)
+                            withoutMileageActive++;
+
                         continue;
                     }
 
                     if (totalMileage < 60000)
+                    {
                         upTo60++;
+
+                        if (isCurrentlyInstalled)
+                            upTo60Active++;
+                    }
                     else if (totalMileage < 80000)
+                    {
                         from60To80++;
+
+                        if (isCurrentlyInstalled)
+                            from60To80Active++;
+                    }
                     else if (totalMileage < 100000)
+                    {
                         from80To100++;
+
+                        if (isCurrentlyInstalled)
+                            from80To100Active++;
+                    }
                     else
+                    {
                         above100++;
+
+                        if (isCurrentlyInstalled)
+                            above100Active++;
+                    }
                 }
+
+                int activeTotal =
+                    upTo60Active +
+                    from60To80Active +
+                    from80To100Active +
+                    above100Active +
+                    withoutMileageActive;
 
                 var sb = new StringBuilder();
                 sb.AppendLine("Аналітика шин:");
                 sb.AppendLine();
                 sb.AppendLine($"До 60 тис. - {upTo60}");
+                sb.AppendLine($"[в експлуатації {upTo60Active}]");
+                sb.AppendLine();
                 sb.AppendLine($"60–80 тис. - {from60To80}");
+                sb.AppendLine($"[в експлуатації {from60To80Active}]");
+                sb.AppendLine();
                 sb.AppendLine($"80–100 тис. - {from80To100}");
+                sb.AppendLine($"[в експлуатації {from80To100Active}]");
+                sb.AppendLine();
                 sb.AppendLine($"Понад 100 тис. - {above100}");
+                sb.AppendLine($"[в експлуатації {above100Active}]");
+                sb.AppendLine();
                 sb.AppendLine($"Без визначеного пробігу - {withoutMileage}");
+                sb.AppendLine($"[в експлуатації {withoutMileageActive}]");
+                sb.AppendLine();
                 sb.AppendLine($"Всього: {tyres.Count}");
-                sb.AppendLine($"");
+                sb.AppendLine($"[в експлуатації {activeTotal}]");
+                sb.AppendLine();
                 sb.AppendLine($"Утильні - {scrapCount}");
 
                 MessageBox.Show(
@@ -1713,6 +1761,7 @@ namespace KTRED_mileage
                     MessageBoxImage.Error);
             }
         }
+
         private static double? GetTyreCurrentTotalMileage(List<TyreOperation> operations)
         {
             if (operations == null || operations.Count == 0)
@@ -1736,6 +1785,25 @@ namespace KTRED_mileage
                 return last.mileageTotal;
 
             return (last.mileageTotal ?? 0) + (last.mileagePeriod ?? 0);
+        }
+
+        private static bool IsTyreCurrentlyInstalled(List<TyreOperation> operations)
+        {
+            if (operations == null || operations.Count == 0)
+                return false;
+
+            var lastInstallOperation = operations
+                .Where(o =>
+                    !string.IsNullOrWhiteSpace(o.trolleybusInventoryNumber) &&
+                    !string.IsNullOrWhiteSpace(o.installPosition) &&
+                    o.installDate != null)
+                .OrderByDescending(o => o.rowNo)
+                .FirstOrDefault();
+
+            if (lastInstallOperation == null)
+                return false;
+
+            return lastInstallOperation.removeDate == null;
         }
         private async Task PrefillNewTyreFormFromLastTyreAsync()
         {
