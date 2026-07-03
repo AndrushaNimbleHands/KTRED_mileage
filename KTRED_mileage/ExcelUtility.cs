@@ -208,25 +208,30 @@ public class ExcelUtility
                 bool update = false;
                 DateTime newMonth = new DateTime(int.Parse(currentYear), int.Parse(currentMonth), 1);
 
-                for (int row = worksheet.LastRowUsed()!.RowNumber(); row >= 3; row--)
-                {
-                    if (!trolleybuses.Any(tr => tr.tailNumber == worksheet.Cell(row, 3).GetValue<int>()))
-                    {
-                        worksheet.Row(row).Clear();
-                    }
-                }
                 var sorted = trolleybuses.OrderBy(t => t.tailNumber).ToList();
+
                 foreach (var trolleybus in sorted)
                 {
-                    worksheet.Cell(_row, 1).Value = _index++;
-                    worksheet.Cell(_row, 2).Value = trolleybus.type;
-                    worksheet.Cell(_row, 3).Value = trolleybus.tailNumber.ToString();
-                    worksheet.Cell(_row, 4).Value = trolleybus.inventoryNumber;
-                    worksheet.Cell(_row, 5).Value = $"{trolleybus.startDate.Date:dd.MM.yyyy}";
-                    worksheet.Cell(_row, 6).Value = $"{trolleybus.lastSr2Date.Date:dd.MM.yyyy}";
-                    worksheet.Cell(_row, 7).Value = $"{trolleybus.lastTo2Date.Date:dd.MM.yyyy}";
-                    _row++;
+                    int targetRow = sorted.IndexOf(trolleybus) + 3;
+
+                    bool rowHasTrolleybus = int.TryParse(
+                        worksheet.Cell(targetRow, 3).GetString(),
+                        out int existingTailNumber);
+
+                    if (!rowHasTrolleybus || existingTailNumber != trolleybus.tailNumber)
+                    {
+                        worksheet.Row(targetRow).InsertRowsAbove(1);
+                    }
+
+                    worksheet.Cell(targetRow, 1).Value = _index++;
+                    worksheet.Cell(targetRow, 2).Value = trolleybus.type;
+                    worksheet.Cell(targetRow, 3).Value = trolleybus.tailNumber.ToString();
+                    worksheet.Cell(targetRow, 4).Value = trolleybus.inventoryNumber;
+                    worksheet.Cell(targetRow, 5).Value = $"{trolleybus.startDate.Date:dd.MM.yyyy}";
+                    worksheet.Cell(targetRow, 6).Value = $"{trolleybus.lastSr2Date.Date:dd.MM.yyyy}";
+                    worksheet.Cell(targetRow, 7).Value = $"{trolleybus.lastTo2Date.Date:dd.MM.yyyy}";
                 }
+
                 var dataRange = worksheet.Range($"A3:G{worksheet.LastRowUsed()!.RowNumber()}");
                 var defaultStyle = dataRange.Style;
                 defaultStyle.Border.SetOutsideBorder(XLBorderStyleValues.Thick);
@@ -304,7 +309,7 @@ public class ExcelUtility
                     cell.Style.Fill.BackgroundColor = colors[i];
                     cell.Style.Border.SetOutsideBorder(XLBorderStyleValues.Thin);
                 }
-                int lastRow = trolleybuses.Count() + 2;
+                int lastRow = sorted.Count + 2;
                 for (int row = 3; row <= lastRow; row++)
                 {
                     int trolleybusNumber =worksheet.Cell(row, 3).GetValue<int>(); 
