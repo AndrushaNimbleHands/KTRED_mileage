@@ -163,5 +163,13 @@ namespace KTRED_mileage
                 .SortByDescending(t => t.createdAt)
                 .FirstOrDefaultAsync();
         }
+        public async Task DeleteTyreOperationAsync(string operationId)
+        {
+            if (string.IsNullOrWhiteSpace(operationId))
+                return;
+
+            await TyreOperations.DeleteOneAsync(
+                Builders<TyreOperation>.Filter.Eq(o => o.id, operationId));
+        }
     }
 }

@@ -1471,6 +1471,119 @@ namespace KTRED_mileage
 
             _viewModel.RecalculateAllTyreOperationsTotals();
         }
+        private async void DeleteTyreOperationButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button button)
+                return;
+
+            if (button.CommandParameter is not TyreOperation operation)
+                return;
+
+            if (IsTyreOperationSummaryRow(operation))
+            {
+                MessageBox.Show(
+                    "Підсумковий рядок не можна видалити окремо.",
+                    "Видалення неможливе",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            MessageBoxResult result = MessageBox.Show(
+                $"Видалити операцію №{operation.rowNo}?",
+                "Підтвердження видалення",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            await _dbContext.DeleteTyreOperationAsync(operation.id);
+
+            _viewModel.TyreOperations.Remove(operation);
+            EnsureSummaryRowAfterDeletingLastOperation(operation);
+
+            RenumberTyreOperations();
+            _viewModel.RecalculateAllTyreOperationsTotals();
+
+            await _viewModel.SaveEditedTyreOperationsAsync();
+            await _viewModel.SearchTyreAsync();
+
+            TyreOperationsDataGrid.Items.Refresh();
+
+            MessageBox.Show(
+                "Операцію видалено. Загальний пробіг перераховано.",
+                "Готово",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        private void EnsureSummaryRowAfterDeletingLastOperation(TyreOperation deletedOperation)
+        {
+            if (_viewModel.SelectedTyre == null)
+                return;
+
+            var realOperations = _viewModel.TyreOperations
+                .Where(o => !IsTyreOperationSummaryRow(o))
+                .OrderBy(o => o.rowNo)
+                .ToList();
+
+            if (realOperations.Count == 0)
+                return;
+
+            bool deletedWasAfterAllRemaining =
+                deletedOperation.rowNo > realOperations.Max(o => o.rowNo);
+
+            if (!deletedWasAfterAllRemaining)
+                return;
+
+            bool alreadyHasSummaryRow = _viewModel.TyreOperations
+                .Any(IsTyreOperationSummaryRow);
+
+            if (alreadyHasSummaryRow)
+                return;
+
+            var lastRealOperation = realOperations.Last();
+
+            double finalMileage =
+                (lastRealOperation.mileageTotal ?? 0) +
+                (lastRealOperation.mileagePeriod ?? 0);
+
+            var summaryRow = new TyreOperation
+            {
+                tyreId = _viewModel.SelectedTyre.id,
+                rowNo = lastRealOperation.rowNo + 1,
+                trolleybusInventoryNumber = "",
+                installPosition = "",
+                installDate = null,
+                removeDate = null,
+                mileagePeriod = null,
+                mileageTotal = finalMileage,
+                replacementReason = ""
+            };
+
+            _viewModel.TyreOperations.Add(summaryRow);
+        }
+        private void RenumberTyreOperations()
+        {
+            int rowNo = 1;
+
+            foreach (var operation in _viewModel.TyreOperations
+                         .Where(o => !IsTyreOperationSummaryRow(o))
+                         .OrderBy(o => o.rowNo)
+                         .ToList())
+            {
+                operation.rowNo = rowNo++;
+            }
+
+            var summaryRow = _viewModel.TyreOperations
+                .FirstOrDefault(IsTyreOperationSummaryRow);
+
+            if (summaryRow != null)
+            {
+                summaryRow.rowNo = rowNo;
+            }
+        }
         private static string GetCellString(IXLCell cell)
         {
             return cell?.GetString()?.Trim() ?? string.Empty;
@@ -1761,7 +1874,6 @@ namespace KTRED_mileage
                     MessageBoxImage.Error);
             }
         }
-
         private static double? GetTyreCurrentTotalMileage(List<TyreOperation> operations)
         {
             if (operations == null || operations.Count == 0)
@@ -1786,7 +1898,6 @@ namespace KTRED_mileage
 
             return (last.mileageTotal ?? 0) + (last.mileagePeriod ?? 0);
         }
-
         private static bool IsTyreCurrentlyInstalled(List<TyreOperation> operations)
         {
             if (operations == null || operations.Count == 0)

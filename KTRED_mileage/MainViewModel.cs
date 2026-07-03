@@ -451,12 +451,23 @@ namespace KTRED_mileage
         {
             if (SelectedTyre == null || TyreOperations.Count == 0)
                 return;
+
             RecalculateAllTyreOperationsTotals();
 
             foreach (var operation in TyreOperations.OrderBy(o => o.rowNo))
             {
-                await _dbContext.UpdateTyreOperationAsync(operation);
+                operation.tyreId = SelectedTyre.id;
+
+                if (string.IsNullOrWhiteSpace(operation.id))
+                {
+                    await _dbContext.AddTyreOperationAsync(operation);
+                }
+                else
+                {
+                    await _dbContext.UpdateTyreOperationAsync(operation);
+                }
             }
+
             await SearchTyreAsync();
         }
         private void FillCurrentTyreOperationFromLast()

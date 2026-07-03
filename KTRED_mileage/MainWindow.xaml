@@ -2174,6 +2174,19 @@
                                                             Binding="{Binding replacementReason, UpdateSourceTrigger=PropertyChanged}"
                                                             Width="*"
                                                             ElementStyle="{StaticResource TyreCompactLeftTextStyle}"/>
+                                        
+                                        <DataGridTemplateColumn Header="Дія" Width="80">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="✕"
+                                                            Width="40"
+                                                            Height="28"
+                                                            Style="{StaticResource SecondaryButton}"
+                                                            Click="DeleteTyreOperationButton_Click"
+                                                            CommandParameter="{Binding}"/>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
 
