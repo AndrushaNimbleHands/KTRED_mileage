@@ -663,7 +663,7 @@
                             </StackPanel>
                             <Separator Margin="0,20"/>
                             <Button Name="To2ExitButton"
-                                    Content="Закрити"
+                                    Content="Закрити/Оновити"
                                     Style="{StaticResource SecondaryButton}"
                                     Height="44"
                                     Click="To2ExitButton_Click"/>

@@ -291,7 +291,7 @@ namespace KTRED_mileage
                     trolleybus = new Trolleybus(
                         Convert.ToInt16(tailNumber),
                         inventoryNumber,
-                        NewTrolleybusStartDatePicker.SelectedDate!.Value,
+                        NewTrolleybusStartDatePicker.SelectedDate!.Value.ToLocalTime(),
                         type);
                 }
 
@@ -1029,6 +1029,10 @@ namespace KTRED_mileage
 
                 await _viewModel.LoadTrolleybusesAsync();
             }
+            Utility.GetTrolleybusDataFromDB(Trolleybuses, TrolleybusCollection);
+
+            ChooseTo2TrueTrolleybuses(TrolleybusCollection);
+
         }
         private async void TypeAddButton_Click(object sender, RoutedEventArgs e)
         {
