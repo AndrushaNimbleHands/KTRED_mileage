@@ -584,31 +584,22 @@ namespace KTRED_mileage
         }
         public void ResetCurrentTyreOperationForm()
         {
-            CurrentTyreOperation = new TyreOperation();
+            var currentMileageTotal = CurrentTyreOperation.mileageTotal;
+
+            CurrentTyreOperation = new TyreOperation
+            {
+                trolleybusInventoryNumber = "",
+                installPosition = "",
+                installDate = null,
+                removeDate = null,
+                mileagePeriod = null,
+                mileageTotal = currentMileageTotal,
+                replacementReason = ""
+            };
+
             HasPendingTechnicalOperation = false;
 
-            var lastRealOperation = GetLastRealTyreOperation();
-            var lastTechnicalOperation = GetLastTechnicalOperation();
-
-            if (lastTechnicalOperation != null)
-            {
-                HasPendingTechnicalOperation = true;
-                CurrentTyreOperation.mileageTotal = lastTechnicalOperation.mileageTotal;
-                CurrentTyreOperation.replacementReason = lastTechnicalOperation.replacementReason;
-
-                if (lastRealOperation?.removeDate != null)
-                {
-                    CurrentTyreOperation.removeDate = lastRealOperation.removeDate;
-                }
-            }
-            else if (lastRealOperation != null)
-            {
-                CurrentTyreOperation.trolleybusInventoryNumber = lastRealOperation.trolleybusInventoryNumber;
-                CurrentTyreOperation.installPosition = lastRealOperation.installPosition;
-            }
-
             OnPropertyChanged(nameof(CurrentTyreOperation));
-            RecalculateCurrentTyreMileageTotal();
             OnPropertyChanged(nameof(CurrentTyreMileagePeriodText));
             OnPropertyChanged(nameof(CurrentTyreMileageTotalText));
         }

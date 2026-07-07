@@ -1619,12 +1619,29 @@ namespace KTRED_mileage
                     "Увага",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
+
                 return;
             }
+
+            string normalizedTyreNumber =
+                MainViewModel.NormalizeTyreNumber(NewTyreNumberTextBox.Text);
+
+            bool tyreExists = await _dbContext.TyreExistsAsync(normalizedTyreNumber);
+
+            if (tyreExists)
+            {
+                MessageBox.Show(
+                    $"Шина з номером {normalizedTyreNumber} вже існує.",
+                    "Шину не додано",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
             var tyre = new Tyre
             {
-
-                number = MainViewModel.NormalizeTyreNumber(NewTyreNumberTextBox.Text),
+                number = normalizedTyreNumber,
                 condition = NewTyreConditionTextBox.Text.Trim(),
                 size = NewTyreSizeTextBox.Text.Trim(),
                 model = NewTyreModelTextBox.Text.Trim(),
@@ -1650,7 +1667,6 @@ namespace KTRED_mileage
             NewTyreModelTextBox.Text = "";
             NewTyreSortTextBox.Text = "";
             NewTyreSerialNumberTextBox.Text = "";
-
         }
         private void ClearTyreExportNumbersButton_Click(object sender, RoutedEventArgs e)
         {
