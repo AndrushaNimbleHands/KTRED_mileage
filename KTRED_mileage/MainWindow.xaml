@@ -239,6 +239,7 @@
                                         <DataGridTextColumn Header="Між ТО-2" Binding="{Binding to2Mileage,StringFormat={}{0:0.0}}" Width="150"/>
                                         <DataGridTextColumn Header="Між СР-2" Binding="{Binding sr2Mileage,StringFormat={}{0:0.0}}" Width="150"/>
                                         <DataGridTextColumn Header="Загальний" Binding="{Binding generalMileage,StringFormat={}{0:0.0}}" Width="150"/>
+                                        <DataGridTextColumn Header="Статус" Binding="{Binding status,StringFormat={}{0:0.0}}" Width="150"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>

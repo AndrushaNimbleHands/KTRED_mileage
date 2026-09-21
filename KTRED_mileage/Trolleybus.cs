@@ -40,7 +40,22 @@ namespace KTRED_mileage
         public bool nextMonthTo2 { get; set; }
         [BsonElement("inRepair")]
         public bool inRepair { get; set; }
-        
+
+        [BsonIgnore]
+        public string status
+        {
+            get
+            {
+                if (inRepair)
+                    return "В ремонті";
+
+                if (nextMonthTo2)
+                    return "ТО-2";
+
+                return "Справний";
+            }
+        }
+
         public Trolleybus()
         {
 
