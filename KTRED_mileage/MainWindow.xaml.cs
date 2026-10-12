@@ -2797,6 +2797,7 @@ namespace KTRED_mileage
                 "Перше встановлення",
                 "Статус",
                 "Тролейбус",
+                "Позиція"
             };
 
             var headerRow = new W.TableRow();
