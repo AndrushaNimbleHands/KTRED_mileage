@@ -775,4 +775,21 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="ContextTextBox"
+       TargetType="TextBox"
+       BasedOn="{StaticResource {x:Type TextBox}}">
+
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Height" Value="Auto"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="IBeam"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    </Style>
 </ResourceDictionary>
