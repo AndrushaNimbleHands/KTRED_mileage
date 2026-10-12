@@ -1,30 +1,20 @@
 ﻿using ClosedXML.Excel;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using KTRED_mileage;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Win32;
-using MongoDB.Bson;
 using MongoDB.Driver;
-using MongoDB.Driver.Core.Configuration;
-using SharpCompress.Common;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
-using System.Reflection.Metadata;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using System.Xml.Linq;
-using System.IO;
 using static KTRED_mileage.Utility;
+using W = DocumentFormat.OpenXml.Wordprocessing;
 
 namespace KTRED_mileage
 {
@@ -45,6 +35,12 @@ namespace KTRED_mileage
         public string to2ExportFilePath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Пробіги", "Розрахунок ТО-2.xlsx");
         public string to2ChooseFilePath = "";
         string type = "Богдан Т90110";
+        private List<TyreFilterResult> _allTyreFilterData = new();
+        private List<TyreFilterResult> _filteredTyreData = new();
+        private bool _tyreFilterLoaded = false;
+        private bool _tyreFilterLoading = false;
+        private static readonly CultureInfo TyreFilterCulture =
+        new CultureInfo("uk-UA");
 
         public MainWindow()
         {
@@ -214,6 +210,16 @@ namespace KTRED_mileage
                 }
 
                 ChooseTrolleybuses.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (selectedTab.Name == "TyreFilterTab")
+            {
+                if (!_tyreFilterLoaded)
+                {
+                    await LoadTyreFilterDataAsync();
+                }
+
                 return;
             }
 
@@ -1668,6 +1674,110 @@ namespace KTRED_mileage
             NewTyreSortTextBox.Text = "";
             NewTyreSerialNumberTextBox.Text = "";
         }
+        private async void DeleteTyreButton_Click(object sender, RoutedEventArgs e)
+        {
+            var tyre = _viewModel.SelectedTyre;
+
+            if (tyre == null)
+            {
+                MessageBox.Show(
+                    "Спочатку виберіть шину для видалення.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            var confirmation = MessageBox.Show(
+                $"Ви дійсно бажаєте видалити шину № {tyre.number}?\n\n" +
+                "Разом із шиною будуть видалені всі її операції " +
+                "встановлення, зняття та обліку пробігу.\n\n" +
+                "Цю дію неможливо скасувати.",
+                "Підтвердження видалення",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (confirmation != MessageBoxResult.Yes)
+                return;
+
+            DeleteTyreButton.IsEnabled = false;
+
+            try
+            {
+                // Перевіряємо наявність шини.
+                var existingTyre = await _dbContext.Tyres
+                    .Find(t => t.id == tyre.id)
+                    .FirstOrDefaultAsync();
+
+                if (existingTyre == null)
+                {
+                    MessageBox.Show(
+                        "Шину вже видалено або її не знайдено в базі.",
+                        "Інформація",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+
+                    return;
+                }
+
+                // Видаляємо операції, пов'язані із шиною.
+                await _dbContext.TyreOperations.DeleteManyAsync(
+                    o => o.tyreId == tyre.id);
+
+                // Видаляємо саму шину.
+                var result = await _dbContext.Tyres.DeleteOneAsync(
+                    t => t.id == tyre.id);
+
+                if (result.DeletedCount == 0)
+                {
+                    throw new InvalidOperationException(
+                        "Не вдалося видалити шину.");
+                }
+
+                // Очищаємо відкриту картку.
+                _viewModel.SelectedTyre = null;
+                _viewModel.TyreOperations.Clear();
+
+                TyreInfoBorder.Visibility = Visibility.Collapsed;
+                TyreLastOperationBorder.Visibility = Visibility.Collapsed;
+                TyreEditBorder.Visibility = Visibility.Collapsed;
+                TyreHistoryBorder.Visibility = Visibility.Collapsed;
+                TyreNewOperationBorder.Visibility = Visibility.Collapsed;
+
+                TyreSearchNumberTextBox.Clear();
+
+                // Оновлюємо кеш встановлених шин.
+                await _viewModel.LoadInstalledTyresCacheAsync();
+
+                // Оновлюємо дані вкладки фільтрації.
+                _tyreFilterLoaded = false;
+
+                if (TyreFilterTab.IsSelected)
+                {
+                    await LoadTyreFilterDataAsync();
+                }
+
+                MessageBox.Show(
+                    $"Шину № {tyre.number} та всі її операції успішно видалено.",
+                    "Видалення завершено",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Помилка під час видалення шини:\n{ex.Message}",
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                DeleteTyreButton.IsEnabled = true;
+            }
+        }
         private void ClearTyreExportNumbersButton_Click(object sender, RoutedEventArgs e)
         {
             TyreExportNumbersTextBox.Text = string.Empty;
@@ -1893,6 +2003,7 @@ namespace KTRED_mileage
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
+
         }
         private static double? GetTyreCurrentTotalMileage(List<TyreOperation> operations)
         {
@@ -2016,7 +2127,888 @@ namespace KTRED_mileage
             ClearTyreExportNumbersButton.IsEnabled = !isBusy;
             TyreExportNumbersTextBox.IsEnabled = !isBusy;
         }
+        private async Task LoadTyreFilterDataAsync()
+        {
+            if (_tyreFilterLoading)
+                return;
 
+            _tyreFilterLoading = true;
+
+            try
+            {
+                var tyres = await _dbContext.Tyres
+                    .Find(_ => true)
+                    .ToListAsync();
+
+                var operations = await _dbContext.TyreOperations
+                    .Find(_ => true)
+                    .ToListAsync();
+
+                var operationsByTyre = operations
+                    .Where(o => !string.IsNullOrWhiteSpace(o.tyreId))
+                    .GroupBy(o => o.tyreId)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.OrderBy(o => o.rowNo).ToList());
+
+                var results = new List<TyreFilterResult>();
+
+                foreach (var tyre in tyres)
+                {
+                    List<TyreOperation> tyreOperations;
+
+                    if (!operationsByTyre.TryGetValue(
+                            tyre.id, out tyreOperations))
+                    {
+                        tyreOperations = new List<TyreOperation>();
+                    }
+                    var installations = tyreOperations
+                        .Where(o =>
+                            o.installDate.HasValue &&
+                            !string.IsNullOrWhiteSpace(
+                                o.trolleybusInventoryNumber) &&
+                            !string.IsNullOrWhiteSpace(
+                                o.installPosition))
+                        .OrderBy(o => o.rowNo)
+                        .ToList();
+
+                    var firstInstallation = installations.FirstOrDefault();
+                    var lastInstallation = installations.LastOrDefault();
+                    bool isScrap = IsTyreScrap(tyre);
+                    bool isInstalled =
+                        IsTyreCurrentlyInstalled(tyreOperations);
+
+                    string installStatus;
+
+                    if (lastInstallation == null)
+                    {
+                        installStatus = "Не встановлювалась";
+                    }
+                    else if (isInstalled)
+                    {
+                        installStatus = "Встановлена";
+                    }
+                    else
+                    {
+                        installStatus = "Знята";
+                    }
+
+                    results.Add(new TyreFilterResult
+                    {
+                        TyreId = tyre.id,
+
+                        Number = tyre.number ?? "",
+                        SerialNumber = tyre.serialNumber ?? "",
+                        Model = tyre.model ?? "",
+                        Size = tyre.size ?? "",
+                        Sort = tyre.sort ?? "",
+                        Condition = tyre.condition ?? "",
+
+                        FirstInstallDate = firstInstallation?.installDate,
+
+                        IsScrap = isScrap,
+                        IsInstalled = isInstalled,
+                        HasInstallHistory = lastInstallation != null,
+
+                        InstallStatus = installStatus,
+
+                        LastTrolleybus =
+                            lastInstallation?.trolleybusInventoryNumber ?? "",
+
+                        LastPosition =
+                            lastInstallation?.installPosition ?? ""
+                    });
+                }
+                _allTyreFilterData = results
+                    .OrderBy(t => t.Number, StringComparer.CurrentCultureIgnoreCase)
+                    .ToList();
+
+                FillTyreFilterComboBoxes();
+
+                _tyreFilterLoaded = true;
+
+                ApplyTyreFilters();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Помилка завантаження шин:\n{ex.Message}",
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                _tyreFilterLoading = false;
+            }
+        }
+        private void FillTyreFilterComboBoxes()
+        {
+            string previousYear =
+                TyreFilterYearComboBox.SelectedItem?.ToString() ?? "Усі";
+
+            int previousMonth = 0;
+
+            if (TyreFilterMonthComboBox.SelectedItem is ComboBoxItem oldMonthItem)
+                previousMonth = Convert.ToInt32(oldMonthItem.Tag);
+
+            string previousCondition =
+                TyreFilterScrapComboBox.SelectedItem?.ToString() ?? "Усі";
+
+            string previousSerial =
+                GetTyreFilterSelectedValue(TyreFilterSerialComboBox);
+
+            string previousModel =
+                GetTyreFilterSelectedValue(TyreFilterModelComboBox);
+
+            string previousSize =
+                GetTyreFilterSelectedValue(TyreFilterSizeComboBox);
+
+            string previousSort =
+                GetTyreFilterSelectedValue(TyreFilterSortComboBox);
+
+            TyreFilterYearComboBox.Items.Clear();
+            TyreFilterYearComboBox.Items.Add("Усі");
+
+            foreach (int year in _allTyreFilterData
+                .Where(t => t.FirstInstallDate.HasValue)
+                .Select(t => t.FirstInstallDate.Value.Year)
+                .Distinct()
+                .OrderByDescending(y => y))
+            {
+                TyreFilterYearComboBox.Items.Add(year.ToString());
+            }
+
+            TyreFilterYearComboBox.SelectedItem =
+                TyreFilterYearComboBox.Items.Contains(previousYear)
+                    ? previousYear
+                    : "Усі";
+            TyreFilterMonthComboBox.Items.Clear();
+
+            TyreFilterMonthComboBox.Items.Add(
+                new ComboBoxItem { Content = "Усі", Tag = 0 });
+
+            for (int month = 1; month <= 12; month++)
+            {
+                TyreFilterMonthComboBox.Items.Add(
+                    new ComboBoxItem
+                    {
+                        Content = TyreFilterCulture.DateTimeFormat.GetMonthName(month),
+                        Tag = month
+                    });
+            }
+
+            TyreFilterMonthComboBox.SelectedItem =
+                TyreFilterMonthComboBox.Items
+                    .OfType<ComboBoxItem>()
+                    .FirstOrDefault(i => Convert.ToInt32(i.Tag) == previousMonth)
+                ?? TyreFilterMonthComboBox.Items[0];
+
+            TyreFilterScrapComboBox.Items.Clear();
+            TyreFilterScrapComboBox.Items.Add("Усі");
+
+            foreach (string condition in _allTyreFilterData
+                .Select(t => t.Condition?.Trim())
+                .Where(c => !string.IsNullOrWhiteSpace(c))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(c => c))
+            {
+                TyreFilterScrapComboBox.Items.Add(condition);
+            }
+
+            TyreFilterScrapComboBox.SelectedItem =
+                TyreFilterScrapComboBox.Items
+                    .OfType<string>()
+                    .FirstOrDefault(c => string.Equals(
+                        c, previousCondition, StringComparison.OrdinalIgnoreCase))
+                ?? "Усі";
+
+            var textFilters = new[]
+            {
+                new
+                {
+                    Combo = TyreFilterSerialComboBox,
+                    Values = _allTyreFilterData.Select(t => t.SerialNumber),
+                    Previous = previousSerial
+                },
+                new
+                {
+                    Combo = TyreFilterModelComboBox,
+                    Values = _allTyreFilterData.Select(t => t.Model),
+                    Previous = previousModel
+                },
+                new
+                {
+                    Combo = TyreFilterSizeComboBox,
+                    Values = _allTyreFilterData.Select(t => t.Size),
+                    Previous = previousSize
+                },
+                new
+                {
+                    Combo = TyreFilterSortComboBox,
+                    Values = _allTyreFilterData.Select(t => t.Sort),
+                    Previous = previousSort
+                }
+            };
+
+            foreach (var filter in textFilters)
+            {
+                filter.Combo.Items.Clear();
+                filter.Combo.Items.Add("Усі");
+
+                foreach (string value in filter.Values
+                    .Where(v => !string.IsNullOrWhiteSpace(v))
+                    .Select(v => v.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(v => v))
+                {
+                    filter.Combo.Items.Add(value);
+                }
+
+                filter.Combo.SelectedItem =
+                    filter.Combo.Items
+                        .OfType<string>()
+                        .FirstOrDefault(v => string.Equals(
+                            v, filter.Previous, StringComparison.OrdinalIgnoreCase))
+                    ?? "Усі";
+            }
+        }
+        private static string GetTyreFilterSelectedValue(ComboBox comboBox)
+        {
+            string value = comboBox.SelectedItem?.ToString()?.Trim() ?? "";
+
+            return value == "Усі" ? "" : value;
+        }
+        private void ApplyTyreFilters()
+        {
+            string yearText =
+                TyreFilterYearComboBox.SelectedItem?.ToString() ?? "Усі";
+
+            int? year = int.TryParse(yearText, out int parsedYear)
+                ? parsedYear
+                : null;
+
+            int month = 0;
+
+            if (TyreFilterMonthComboBox.SelectedItem is ComboBoxItem monthItem)
+            {
+                month = Convert.ToInt32(monthItem.Tag);
+            }
+
+            int scrapFilter = TyreFilterScrapComboBox.SelectedIndex;
+            int installedFilter = TyreFilterInstalledComboBox.SelectedIndex;
+
+            string serial = GetTyreFilterSelectedValue(TyreFilterSerialComboBox);
+            string model = GetTyreFilterSelectedValue(TyreFilterModelComboBox);
+            string size = GetTyreFilterSelectedValue(TyreFilterSizeComboBox);
+            string sort = GetTyreFilterSelectedValue(TyreFilterSortComboBox);
+
+            IEnumerable<TyreFilterResult> query = _allTyreFilterData;
+            if (year.HasValue)
+            {
+                query = query.Where(t =>
+                    t.FirstInstallDate?.Year == year.Value);
+            }
+            if (month > 0)
+            {
+                query = query.Where(t =>
+                    t.FirstInstallDate?.Month == month);
+            }
+            string selectedCondition =
+                TyreFilterScrapComboBox.SelectedItem?.ToString()?.Trim() ?? "Усі";
+
+            if (!string.Equals(selectedCondition, "Усі",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(t =>
+                    string.Equals(
+                        t.Condition?.Trim(),
+                        selectedCondition,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+            switch (installedFilter)
+            {
+                case 1:
+                    query = query.Where(t => t.IsInstalled);
+                    break;
+
+                case 2:
+                    query = query.Where(t =>
+                        t.HasInstallHistory && !t.IsInstalled);
+                    break;
+
+                case 3:
+                    query = query.Where(t => !t.HasInstallHistory);
+                    break;
+            }
+            if (!string.IsNullOrWhiteSpace(serial))
+            {
+                query = query.Where(t =>
+                    ContainsTyreFilterText(t.SerialNumber, serial));
+            }
+            if (!string.IsNullOrWhiteSpace(model))
+            {
+                query = query.Where(t =>
+                    ContainsTyreFilterText(t.Model, model));
+            }
+            if (!string.IsNullOrWhiteSpace(size))
+            {
+                query = query.Where(t =>
+                    ContainsTyreFilterText(t.Size, size));
+            }
+            if (!string.IsNullOrWhiteSpace(sort))
+            {
+                query = query.Where(t =>
+                    ContainsTyreFilterText(t.Sort, sort));
+            }
+
+            _filteredTyreData = query.ToList();
+
+            FilteredTyresDataGrid.ItemsSource = null;
+            FilteredTyresDataGrid.ItemsSource = _filteredTyreData;
+
+            TyreFilterCountTextBlock.Text =
+                _filteredTyreData.Count.ToString();
+        }
+        private static bool ContainsTyreFilterText(string source, string filter)
+        {
+            return (source ?? "").IndexOf(
+                filter,
+                StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+        private async void ApplyTyreFiltersButton_Click( object sender, RoutedEventArgs e)
+        {
+            if (!_tyreFilterLoaded)
+            {
+                await LoadTyreFilterDataAsync();
+                return;
+            }
+
+            ApplyTyreFilters();
+        }
+        private void ResetTyreFiltersButton_Click( object sender, RoutedEventArgs e)
+        {
+            TyreFilterYearComboBox.SelectedIndex = 0;
+            TyreFilterMonthComboBox.SelectedIndex = 0;
+            TyreFilterScrapComboBox.SelectedIndex = 0;
+            TyreFilterInstalledComboBox.SelectedIndex = 0;
+
+            TyreFilterSerialComboBox.SelectedIndex = 0;
+            TyreFilterModelComboBox.SelectedIndex = 0;
+            TyreFilterSizeComboBox.SelectedIndex = 0;
+            TyreFilterSortComboBox.SelectedIndex = 0;
+
+            if (_tyreFilterLoaded)
+            {
+                ApplyTyreFilters();
+            }
+        }
+        private async void ReloadTyreFiltersButton_Click( object sender, RoutedEventArgs e)
+        {
+            await LoadTyreFilterDataAsync();
+        }
+        private List<string> GetActiveTyreFilterDescriptions()
+        {
+            var descriptions = new List<string>();
+
+            string year =
+                TyreFilterYearComboBox.SelectedItem?.ToString() ?? "Усі";
+
+            if (year != "Усі")
+            {
+                descriptions.Add($"Рік першого встановлення: {year}");
+            }
+
+            if (TyreFilterMonthComboBox.SelectedIndex > 0)
+            {
+                string month =
+                    (TyreFilterMonthComboBox.SelectedItem as ComboBoxItem)
+                        ?.Content?.ToString() ?? "";
+
+                descriptions.Add(
+                    $"Місяць першого встановлення: {month}");
+            }
+
+            string selectedCondition =
+                TyreFilterScrapComboBox.SelectedItem?.ToString()?.Trim() ?? "Усі";
+
+            if (selectedCondition != "Усі")
+            {
+                descriptions.Add($"Стан шини: {selectedCondition}");
+            }
+
+            if (TyreFilterInstalledComboBox.SelectedIndex > 0)
+            {
+                string status =
+                    (TyreFilterInstalledComboBox.SelectedItem as ComboBoxItem)
+                        ?.Content?.ToString() ?? "";
+
+                descriptions.Add($"Встановлення: {status}");
+            }
+
+            AddTyreTextFilterDescription(
+                descriptions,
+                "Серійний номер",
+                TyreFilterSerialComboBox.Text);
+
+            AddTyreTextFilterDescription(
+                descriptions,
+                "Модель",
+                TyreFilterModelComboBox.Text);
+
+            AddTyreTextFilterDescription(
+                descriptions,
+                "Розмір",
+                TyreFilterSizeComboBox.Text);
+
+            AddTyreTextFilterDescription(
+                descriptions,
+                "Сорт",
+                TyreFilterSortComboBox.Text);
+
+            return descriptions;
+        }
+        private static void AddTyreTextFilterDescription( List<string> descriptions, string title, string value)
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                descriptions.Add($"{title}: {value.Trim()}");
+            }
+        }
+        private string GetTyreFilterDocumentTitle()
+        {
+            return GetActiveTyreFilterDescriptions().Count == 0
+                ? "ПЕРЕЛІК УСІХ ШИН"
+                : "ПЕРЕЛІК ШИН ЗА ЗАДАНИМИ КРИТЕРІЯМИ";
+        }
+        private void ExportFilteredTyresTxtButton_Click( object sender, RoutedEventArgs e)
+        {
+            if (!ValidateTyreFilterExport())
+                return;
+
+            var dialog = new SaveFileDialog
+            {
+                Title = "Зберегти список шин",
+                Filter = "Текстовий файл (*.txt)|*.txt",
+                DefaultExt = ".txt",
+                AddExtension = true,
+                FileName = GetTyreFilterExportFileName() + ".txt"
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                var sb = new StringBuilder();
+
+                var filters = GetActiveTyreFilterDescriptions();
+
+                sb.AppendLine(GetTyreFilterDocumentTitle());
+                sb.AppendLine();
+
+                foreach (string filter in filters)
+                {
+                    sb.AppendLine(filter);
+                }
+
+                if (filters.Count > 0)
+                {
+                    sb.AppendLine();
+                }
+
+                sb.AppendLine(
+                    $"Кількість шин: {_filteredTyreData.Count}");
+
+                sb.AppendLine(
+                    $"Дата формування: {DateTime.Now:dd.MM.yyyy HH:mm}");
+
+                sb.AppendLine();
+
+                int index = 1;
+
+                foreach (var tyre in _filteredTyreData)
+                {
+                    sb.AppendLine(
+                        $"{index}. Шина: {tyre.Number}");
+
+                    sb.AppendLine(
+                        $"   Серійний номер: {tyre.SerialNumber}");
+
+                    sb.AppendLine(
+                        $"   Модель: {tyre.Model}");
+
+                    sb.AppendLine(
+                        $"   Розмір: {tyre.Size}");
+
+                    sb.AppendLine(
+                        $"   Сорт: {tyre.Sort}");
+
+                    sb.AppendLine(
+                        $"   Стан: {tyre.Condition}");
+
+                    sb.AppendLine(
+                        $"   Перше встановлення: " +
+                        FormatTyreFilterDate(tyre.FirstInstallDate));
+
+                    sb.AppendLine(
+                        $"   Статус: {tyre.InstallStatus}");
+
+                    sb.AppendLine(
+                        $"   Тролейбус: {tyre.LastTrolleybus}");
+
+                    sb.AppendLine(
+                        $"   Позиція: {tyre.LastPosition}");
+
+                    sb.AppendLine(
+                        $"   Дата першого встановлення: " +
+                        FormatTyreFilterDate(tyre.FirstInstallDate));
+
+                    sb.AppendLine();
+
+                    index++;
+                }
+
+                File.WriteAllText(
+                    dialog.FileName,
+                    sb.ToString(),
+                    new UTF8Encoding(true));
+
+                ShowTyreFilterExportSuccess(dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                ShowTyreFilterExportError(ex);
+            }
+        }
+        private void ExportFilteredTyresWordButton_Click( object sender, RoutedEventArgs e)
+        {
+            if (!ValidateTyreFilterExport())
+                return;
+
+            var dialog = new SaveFileDialog
+            {
+                Title = "Зберегти список шин у Word",
+                Filter = "Документ Word (*.docx)|*.docx",
+                DefaultExt = ".docx",
+                AddExtension = true,
+                FileName = GetTyreFilterExportFileName() + ".docx"
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                BuildFilteredTyresWordDocument(dialog.FileName);
+
+                ShowTyreFilterExportSuccess(dialog.FileName);
+            }
+            catch (Exception ex)
+            {
+                ShowTyreFilterExportError(ex);
+            }
+        }
+        private void BuildFilteredTyresWordDocument(string filePath)
+        {
+            using var document = WordprocessingDocument.Create(
+                filePath,
+                WordprocessingDocumentType.Document);
+
+            var mainPart = document.AddMainDocumentPart();
+
+            mainPart.Document = new W.Document();
+
+            var body = new W.Body();
+
+            body.Append(CreateTyreFilterParagraph(
+                GetTyreFilterDocumentTitle(),
+                true,
+                "28",
+                true));
+
+            foreach (string filter in GetActiveTyreFilterDescriptions())
+            {
+                body.Append(CreateTyreFilterParagraph(
+                    filter,
+                    false,
+                    "20"));
+            }
+
+            body.Append(CreateTyreFilterParagraph(
+                $"Кількість шин: {_filteredTyreData.Count}",
+                true,
+                "22"));
+
+            body.Append(CreateTyreFilterParagraph(
+                $"Дата формування: {DateTime.Now:dd.MM.yyyy HH:mm}",
+                false,
+                "20"));
+
+            body.Append(CreateTyreFilterParagraph(
+                "",
+                false,
+                "20"));
+
+            var table = new W.Table();
+
+            table.AppendChild(new W.TableProperties(
+                new W.TableBorders(
+                    new W.TopBorder
+                    {
+                        Val = W.BorderValues.Single,
+                        Size = 6
+                    },
+                    new W.BottomBorder
+                    {
+                        Val = W.BorderValues.Single,
+                        Size = 6
+                    },
+                    new W.LeftBorder
+                    {
+                        Val = W.BorderValues.Single,
+                        Size = 6
+                    },
+                    new W.RightBorder
+                    {
+                        Val = W.BorderValues.Single,
+                        Size = 6
+                    },
+                    new W.InsideHorizontalBorder
+                    {
+                        Val = W.BorderValues.Single,
+                        Size = 4
+                    },
+                    new W.InsideVerticalBorder
+                    {
+                        Val = W.BorderValues.Single,
+                        Size = 4
+                    }
+                ),
+                new W.TableWidth
+                {
+                    Width = "5000",
+                    Type = W.TableWidthUnitValues.Pct
+                }
+            ));
+
+            string[] headers =
+            {
+                "№",
+                "№ шини",
+                "Серійний номер",
+                "Модель",
+                "Розмір",
+                "Сорт",
+                "Стан",
+                "Перше встановлення",
+                "Статус",
+                "Тролейбус",
+                "Позиція",
+                "Дата першого встановлення",
+            };
+
+            var headerRow = new W.TableRow();
+
+            foreach (string header in headers)
+            {
+                headerRow.Append(
+                    CreateTyreFilterWordCell(header, true));
+            }
+
+            table.Append(headerRow);
+
+            int rowNumber = 1;
+
+            foreach (var tyre in _filteredTyreData)
+            {
+                var row = new W.TableRow();
+
+                string[] values =
+                {
+                    rowNumber.ToString(),
+                    tyre.Number,
+                    tyre.SerialNumber,
+                    tyre.Model,
+                    tyre.Size,
+                    tyre.Sort,
+                    tyre.Condition,
+                    FormatTyreFilterDate(tyre.FirstInstallDate),
+                    tyre.InstallStatus,
+                    tyre.LastTrolleybus,
+                    tyre.LastPosition,
+                    FormatTyreFilterDate(tyre.FirstInstallDate),
+                };
+
+                foreach (string value in values)
+                {
+                    row.Append(
+                        CreateTyreFilterWordCell(value, false));
+                }
+
+                table.Append(row);
+
+                rowNumber++;
+            }
+
+            body.Append(table);
+
+            body.Append(new W.SectionProperties(
+                new W.PageSize
+                {
+                    Width = 16838,
+                    Height = 11906,
+                    Orient = W.PageOrientationValues.Landscape
+                },
+                new W.PageMargin
+                {
+                    Top = 720,
+                    Right = 500,
+                    Bottom = 720,
+                    Left = 500,
+                    Header = 360,
+                    Footer = 360,
+                    Gutter = 0
+                }
+            ));
+
+            mainPart.Document.Append(body);
+            mainPart.Document.Save();
+        }
+        private static W.Paragraph CreateTyreFilterParagraph( string text, bool bold, string fontSize, bool centered = false)
+        {
+            var runProperties = new W.RunProperties(
+                new W.RunFonts
+                {
+                    Ascii = "Times New Roman",
+                    HighAnsi = "Times New Roman"
+                },
+                new W.FontSize
+                {
+                    Val = fontSize
+                });
+
+            if (bold)
+            {
+                runProperties.Append(new W.Bold());
+            }
+
+            var run = new W.Run();
+
+            run.Append(runProperties);
+
+            run.Append(new W.Text(text ?? "")
+            {
+                Space = SpaceProcessingModeValues.Preserve
+            });
+
+            var paragraph = new W.Paragraph();
+
+            paragraph.Append(new W.ParagraphProperties(
+                new W.Justification
+                {
+                    Val = centered
+                        ? W.JustificationValues.Center
+                        : W.JustificationValues.Left
+                },
+                new W.SpacingBetweenLines
+                {
+                    After = "100"
+                }
+            ));
+
+            paragraph.Append(run);
+
+            return paragraph;
+        }
+        private static W.TableCell CreateTyreFilterWordCell( string text, bool isHeader)
+        {
+            var cell = new W.TableCell();
+
+            var properties = new W.TableCellProperties(
+                new W.TableCellVerticalAlignment
+                {
+                    Val = W.TableVerticalAlignmentValues.Center
+                });
+
+            if (isHeader)
+            {
+                properties.Append(new W.Shading
+                {
+                    Fill = "E7E7E7",
+                    Val = W.ShadingPatternValues.Clear
+                });
+            }
+
+            cell.Append(properties);
+
+            cell.Append(CreateTyreFilterParagraph(
+                text ?? "",
+                isHeader,
+                "16",
+                isHeader));
+
+            return cell;
+        }
+        private bool ValidateTyreFilterExport()
+        {
+            if (!_tyreFilterLoaded)
+            {
+                MessageBox.Show(
+                    "Спочатку завантажте дані шин.",
+                    "Увага",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return false;
+            }
+
+            ApplyTyreFilters();
+
+            if (_filteredTyreData.Count == 0)
+            {
+                MessageBox.Show(
+                    "За вибраними фільтрами шин не знайдено.",
+                    "Немає результатів",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return false;
+            }
+
+            return true;
+        }
+        private static string FormatTyreFilterDate(DateTime? date)
+        {
+            return date?.ToString("dd.MM.yyyy") ?? "—";
+        }
+        private string GetTyreFilterExportFileName()
+        {
+            string year =
+                TyreFilterYearComboBox.SelectedItem?.ToString() ?? "Усі";
+
+            string suffix = year != "Усі"
+                ? $"_{year}"
+                : "";
+
+            return $"Перелік_шин{suffix}_{DateTime.Now:yyyyMMdd_HHmmss}";
+        }
+        private static void ShowTyreFilterExportSuccess(string filePath)
+        {
+            MessageBox.Show(
+                $"Список шин збережено.\n\n{filePath}",
+                "Експорт завершено",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        private static void ShowTyreFilterExportError(Exception ex)
+        {
+            MessageBox.Show(
+                $"Не вдалося зберегти список шин:\n{ex.Message}",
+                "Помилка експорту",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
     }
 
 }

@@ -1926,15 +1926,28 @@
                                         <TextBlock Text="Оновлено" Style="{StaticResource TyreCompactLabel}"/>
                                         <TextBlock Text="{Binding SelectedTyre.updatedAt, StringFormat=dd.MM.yyyy HH:mm}" Style="{StaticResource TyreCompactValue}"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,0" 
-                                                Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <StackPanel Grid.Row="1"
+                                                Grid.Column="4"
+                                                Orientation="Horizontal"
+                                                HorizontalAlignment="Right">
+
                                         <Button x:Name="MarkTyreAsScrapButton"
                                                 Content="Утиль"
                                                 Style="{StaticResource SecondaryButton}"
                                                 Width="120"
                                                 Height="36"
+                                                Margin="0,0,12,0"
                                                 Click="MarkTyreAsScrapButton_Click"/>
+
+                                        <Button x:Name="DeleteTyreButton"
+                                                Content="Видалити шину"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Width="140"
+                                                Height="36"
+                                                Click="DeleteTyreButton_Click"/>
+
                                     </StackPanel>
+
                                 </Grid>
                                             
                             </StackPanel>
@@ -2310,6 +2323,246 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
+            </TabItem>
+            <TabItem Header="🔎 Фільтр шин" x:Name="TyreFilterTab" FontSize="18">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0"
+                            Style="{StaticResource Card}"
+                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Фільтрація шин"
+                                       Style="{StaticResource TitleText}"
+                                       Margin="0,0,0,12"/>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0"
+                                            Grid.Column="0"
+                                            Margin="0,0,12,12">
+                                    <TextBlock Text="Рік першого встановлення"
+                                   Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterYearComboBox"
+                                              Height="36"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0" 
+                                            Grid.Column="1" 
+                                            Margin="0,0,12,12">
+                                    <TextBlock Text="Місяць першого встановлення"
+                                               Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterMonthComboBox"
+                                              Height="36"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="0"
+                                            Grid.Column="2"
+                                            Margin="0,0,12,12">
+                                    <TextBlock Text="Стан шини"
+                                                Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterScrapComboBox"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}"
+                                              SelectedIndex="0"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="0"
+                                            Grid.Column="3"
+                                            Margin="0,0,0,12">
+                                    <TextBlock Text="Встановлення"
+                                   Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterInstalledComboBox"
+                                              Height="36"
+                                              SelectedIndex="0"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}">
+                                        <ComboBoxItem Content="Усі"/>
+                                        <ComboBoxItem Content="Встановлені"/>
+                                        <ComboBoxItem Content="Зняті"/>
+                                        <ComboBoxItem Content="Без історії встановлення"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1"
+                                            Grid.Column="0"
+                                            Margin="0,0,12,0">
+                                    <TextBlock Text="Серійний номер"
+                                                Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterSerialComboBox"
+                                              Height="36"
+                                              IsEditable="False"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1"
+                                            Grid.Column="1"
+                                            Margin="0,0,12,0">
+                                    <TextBlock Text="Модель"
+                                               Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterModelComboBox"
+                                              Height="36"
+                                              IsEditable="False"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1"
+                                            Grid.Column="2"
+                                            Margin="0,0,12,0">
+                                    <TextBlock Text="Розмір"
+                                                Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterSizeComboBox"
+                                              Height="36"
+                                              IsEditable="False"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1"
+                                            Grid.Column="3">
+                                    <TextBlock Text="Сорт"
+                                                Style="{StaticResource TyreCompactLabel}"/>
+                                    <ComboBox x:Name="TyreFilterSortComboBox"
+                                              Height="36"
+                                              IsEditable="False"
+                                              Style="{StaticResource TyreFilterComboBoxStyle}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+
+                                <Button Content="Застосувати фільтри"
+                                        Width="190"
+                                        Height="38"
+                                        Margin="0,0,12,0"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Click="ApplyTyreFiltersButton_Click"/>
+
+                                <Button Content="Скинути"
+                                        Width="120"
+                                        Height="38"
+                                        Margin="0,0,12,0"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Click="ResetTyreFiltersButton_Click"/>
+
+                                <Button Content="Оновити дані"
+                                        Width="140"
+                                        Height="38"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Click="ReloadTyreFiltersButton_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1"
+                            Style="{StaticResource Card}"
+                            Margin="0,0,0,12">
+
+                        <DockPanel LastChildFill="False">
+
+                            <StackPanel DockPanel.Dock="Left"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Знайдено шин: "
+                                           FontSize="16"
+                                           FontWeight="SemiBold"/>
+
+                                <TextBlock x:Name="TyreFilterCountTextBlock"
+                                           Text="0"
+                                           FontSize="16"
+                                           FontWeight="Bold"/>
+                            </StackPanel>
+
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+
+                                <Button Content="Експорт у TXT"
+                                        Width="150"
+                                        Height="38"
+                                        Margin="0,0,12,0"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Click="ExportFilteredTyresTxtButton_Click"/>
+
+                                <Button Content="Експорт у Word"
+                                        Width="150"
+                                        Height="38"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Click="ExportFilteredTyresWordButton_Click"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <DataGrid x:Name="FilteredTyresDataGrid"
+                              Grid.Row="2"
+                              Style="{StaticResource TyreCompactGrid}"
+                              CellStyle="{StaticResource TyreCompactCellStyle}"
+                              ColumnHeaderStyle="{StaticResource TyreCompactHeaderStyle}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                        <DataGrid.Columns>
+
+                            <DataGridTextColumn Header="№ шини"
+                                    Binding="{Binding Number}"
+                                    Width="100"/>
+
+                            <DataGridTextColumn Header="Серійний номер"
+                                    Binding="{Binding SerialNumber}"
+                                    Width="140"/>
+
+                            <DataGridTextColumn Header="Модель"
+                                    Binding="{Binding Model}"
+                                    Width="140"/>
+
+                            <DataGridTextColumn Header="Розмір"
+                                    Binding="{Binding Size}"
+                                    Width="115"/>
+
+                            <DataGridTextColumn Header="Сорт"
+                                    Binding="{Binding Sort}"
+                                    Width="80"/>
+
+                            <DataGridTextColumn Header="Стан"
+                                    Binding="{Binding Condition}"
+                                    Width="115"/>
+
+                            <DataGridTextColumn Header="Перше встановлення"
+                                    Binding="{Binding FirstInstallDate,
+                                              StringFormat=dd.MM.yyyy}"
+                                    Width="150"/>
+
+                            <DataGridTextColumn Header="Статус"
+                                    Binding="{Binding InstallStatus}"
+                                    Width="145"/>
+
+                            <DataGridTextColumn Header="Тролейбус"
+                                    Binding="{Binding LastTrolleybus}"
+                                    Width="110"/>
+
+                            <DataGridTextColumn Header="Позиція"
+                                    Binding="{Binding LastPosition}"
+                                    Width="90"/>
+
+                            <DataGridTextColumn Header="Дата першого встановлення"
+                                                Binding="{Binding FirstInstallDate, StringFormat={}{0:dd.MM.yyyy}, TargetNullValue=—}"
+                                                Width="170"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
             </TabItem>
             <TabItem Header="📝 Журнал" FontSize="18">
                 <local:JournalView/>
