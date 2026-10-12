@@ -1259,20 +1259,8 @@ namespace KTRED_mileage
             if (orderedOperations.Count == 0)
                 return true;
 
-            bool IsSummaryRow(TyreOperation operation)
-            {
-                return operation != null
-                    && string.IsNullOrWhiteSpace(operation.trolleybusInventoryNumber)
-                    && string.IsNullOrWhiteSpace(operation.installPosition)
-                    && operation.installDate == null
-                    && operation.removeDate == null
-                    && operation.mileagePeriod == null
-                    && operation.mileageTotal != null
-                    && string.IsNullOrWhiteSpace(operation.replacementReason);
-            }
-
             var realOperations = orderedOperations
-                .Where(o => !IsSummaryRow(o))
+                .Where(o => !IsTyreOperationSummaryRow(o))
                 .OrderBy(o => o.rowNo)
                 .ToList();
 
@@ -1382,8 +1370,7 @@ namespace KTRED_mileage
                 && operation.installDate == null
                 && operation.removeDate == null
                 && operation.mileagePeriod == null
-                && operation.mileageTotal != null
-                && string.IsNullOrWhiteSpace(operation.replacementReason);
+                && operation.mileageTotal != null;
         }
         private async Task PerformTyreSearchAsync()
         {
