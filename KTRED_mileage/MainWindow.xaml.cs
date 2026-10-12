@@ -2670,10 +2670,6 @@ namespace KTRED_mileage
                     sb.AppendLine(
                         $"   Позиція: {tyre.LastPosition}");
 
-                    sb.AppendLine(
-                        $"   Дата першого встановлення: " +
-                        FormatTyreFilterDate(tyre.FirstInstallDate));
-
                     sb.AppendLine();
 
                     index++;
@@ -2814,8 +2810,6 @@ namespace KTRED_mileage
                 "Перше встановлення",
                 "Статус",
                 "Тролейбус",
-                "Позиція",
-                "Дата першого встановлення",
             };
 
             var headerRow = new W.TableRow();
@@ -2847,7 +2841,6 @@ namespace KTRED_mileage
                     tyre.InstallStatus,
                     tyre.LastTrolleybus,
                     tyre.LastPosition,
-                    FormatTyreFilterDate(tyre.FirstInstallDate),
                 };
 
                 foreach (string value in values)

@@ -2556,10 +2556,6 @@
                             <DataGridTextColumn Header="Позиція"
                                     Binding="{Binding LastPosition}"
                                     Width="90"/>
-
-                            <DataGridTextColumn Header="Дата першого встановлення"
-                                                Binding="{Binding FirstInstallDate, StringFormat={}{0:dd.MM.yyyy}, TargetNullValue=—}"
-                                                Width="170"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
