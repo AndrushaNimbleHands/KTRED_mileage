@@ -6,6 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
+using System.IO;
+using DotNetEnv;
 
 namespace KTRED_mileage
 {
@@ -28,17 +30,37 @@ namespace KTRED_mileage
                 args.Handled = true;
             };
         }
-        //protected override void OnStartup(StartupEventArgs e)
-        //{
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
 
-//        {args.Exception.Message
-//    }\n {args.Exception.Data
-//}\n {args.Exception.Source} 
-        //    base.OnStartup(e);
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        //    var mainWindow = new MainWindow();
-        //    mainWindow.Show();
-        //}
+            string envPath = Path.Combine(
+                AppContext.BaseDirectory,
+                ".env");
+
+            if (!File.Exists(envPath))
+            {
+                var setupWindow = new SetupWindow();
+
+                if (setupWindow.ShowDialog() != true)
+                {
+                    Shutdown();
+                    return;
+                }
+            }
+
+            Env.Load(envPath);
+
+            var mainWindow = new MainWindow();
+
+            MainWindow = mainWindow;
+
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+
+            mainWindow.Show();
+        }
 
     }
 

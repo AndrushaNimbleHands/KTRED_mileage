@@ -142,12 +142,21 @@ namespace KTRED_mileage
         }
         private static void InstallUpdate( string extractDirectory, string tempDirectory)
         {
-            string sourceScriptPath = Path.Combine(AppContext.BaseDirectory, "Scripts","Update.ps1");
+            string targetDirectory = AppContext.BaseDirectory;
+
+            string executableName = Path.GetFileName(
+                Environment.ProcessPath!);
+
+            string sourceScriptPath = Path.Combine(
+                targetDirectory,
+                "Scripts",
+                "Update.ps1");
 
             if (!File.Exists(sourceScriptPath))
             {
                 throw new FileNotFoundException(
-                    "Файл скрипта оновлення не знайдено.",
+                    $"Файл скрипта оновлення не знайдено.\n\n" +
+                    $"Очікуваний шлях:\n{sourceScriptPath}",
                     sourceScriptPath);
             }
 
@@ -156,6 +165,39 @@ namespace KTRED_mileage
                 "Update.ps1");
 
             File.Copy(sourceScriptPath, scriptPath, true);
+
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = tempDirectory
+            };
+
+            startInfo.ArgumentList.Add("-NoProfile");
+            startInfo.ArgumentList.Add("-ExecutionPolicy");
+            startInfo.ArgumentList.Add("Bypass");
+            startInfo.ArgumentList.Add("-File");
+            startInfo.ArgumentList.Add(scriptPath);
+
+            startInfo.ArgumentList.Add("-ProcessId");
+            startInfo.ArgumentList.Add(
+                Environment.ProcessId.ToString());
+
+            startInfo.ArgumentList.Add("-SourceDirectory");
+            startInfo.ArgumentList.Add(extractDirectory);
+
+            startInfo.ArgumentList.Add("-TargetDirectory");
+            startInfo.ArgumentList.Add(targetDirectory);
+
+            startInfo.ArgumentList.Add("-ExecutableName");
+            startInfo.ArgumentList.Add(executableName);
+
+            using var updateProcess = Process.Start(startInfo)
+                ?? throw new InvalidOperationException(
+                    "Не вдалося запустити скрипт оновлення.");
+
+            Application.Current.Shutdown();
         }
     }
 }
