@@ -4,6 +4,11 @@ using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.IO;
+using System.Linq;
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Text;
 
 namespace KTRED_mileage
 {
@@ -16,8 +21,10 @@ namespace KTRED_mileage
         private static string Repository =>
             Environment.GetEnvironmentVariable("GITHUB_REPOSITORY")
             ?? throw new InvalidOperationException("GITHUB_REPOSITORY is missing.");
+        private const string UpdateArchiveName = "KTRED_mileage.zip";
 
         private static readonly HttpClient _httpClient = new HttpClient();
+
 
         static UpdateService()
         {
@@ -63,13 +70,92 @@ namespace KTRED_mileage
                 return;
             }
 
-            MessageBox.Show(
-                $"Доступна нова версія програми!\n\n" +
-                $"Поточна версія: {currentVersion}\n" +
-                $"Нова версія: {latestVersion}",
-                "Оновлення програми",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            var result = MessageBox.Show(
+                        $"Доступна нова версія програми!\n\n" +
+                        $"Поточна версія: {currentVersion}\n" +
+                        $"Нова версія: {latestVersion}\n\n" +
+                        $"Встановити оновлення?",
+                        "Оновлення програми",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Information);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            var asset = document.RootElement
+                .GetProperty("assets")
+                .EnumerateArray()
+                .FirstOrDefault(a =>
+                    a.GetProperty("name").GetString() == UpdateArchiveName);
+
+            if (asset.ValueKind == JsonValueKind.Undefined)
+            {
+                throw new InvalidOperationException(
+                    "Архів оновлення відсутній у релізі.");
+            }
+
+            string downloadUrl = asset
+                .GetProperty("browser_download_url")
+                .GetString()!;
+
+            await DownloadUpdateAsync(downloadUrl);
+        }
+
+        private static async Task DownloadUpdateAsync(string downloadUrl)
+        {
+            string tempDirectory = Path.Combine(
+                Path.GetTempPath(),
+                "KTRED_mileage_Update",
+                Guid.NewGuid().ToString("N"));
+
+            Directory.CreateDirectory(tempDirectory);
+
+            string archivePath = Path.Combine(
+                tempDirectory,
+                UpdateArchiveName);
+
+            using var response = await _httpClient.GetAsync(
+                downloadUrl,
+                HttpCompletionOption.ResponseHeadersRead);
+
+            response.EnsureSuccessStatusCode();
+
+            using var stream = await response.Content.ReadAsStreamAsync();
+
+            using (var fileStream = File.Create(archivePath))
+            {
+                await stream.CopyToAsync(fileStream);
+            }
+
+            string extractDirectory = Path.Combine(tempDirectory, "Extracted");
+
+            Directory.CreateDirectory(extractDirectory);
+
+            await Task.Run(() =>
+            {
+                ZipFile.ExtractToDirectory(
+                    archivePath,
+                    extractDirectory);
+            });
+
+            InstallUpdate(extractDirectory, tempDirectory);
+        }
+        private static void InstallUpdate( string extractDirectory, string tempDirectory)
+        {
+            string sourceScriptPath = Path.Combine(AppContext.BaseDirectory, "Scripts","Update.ps1");
+
+            if (!File.Exists(sourceScriptPath))
+            {
+                throw new FileNotFoundException(
+                    "Файл скрипта оновлення не знайдено.",
+                    sourceScriptPath);
+            }
+
+            string scriptPath = Path.Combine(
+                tempDirectory,
+                "Update.ps1");
+
+            File.Copy(sourceScriptPath, scriptPath, true);
         }
     }
 }

@@ -1,26 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<Version>1.0.0</Version>
-		<AssemblyVersion>1.0.0.0</AssemblyVersion>
-		<FileVersion>1.0.0.0</FileVersion>
+		<Version>1.0.1</Version>
+		<AssemblyVersion>1.0.1.0</AssemblyVersion>
+		<FileVersion>1.0.1.0</FileVersion>
 		<AssemblyName>KTRED_mileage</AssemblyName>
 		<RootNamespace>KTRED_mileage</RootNamespace>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net8.0-windows</TargetFramework>
+		<TargetFramework>net10.0-windows</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
 		<ApplicationIcon>icon.ico</ApplicationIcon>
-		<PublishSingleFile>false</PublishSingleFile>
-		<SelfContained>false</SelfContained>
+		<PublishSingleFile>true</PublishSingleFile>
+		<SelfContained>true</SelfContained>
+		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+		<EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
 	</PropertyGroup>
-	
-	<ItemGroup>
-		<None Update=".env">
-			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
-		</None>
-	</ItemGroup>
 	
 	<ItemGroup>
 	  <Compile Remove="Resources\**" />
@@ -35,8 +31,18 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Remove=".env" />
 		<None Remove="icon.ico" />
+		<None Remove="Scripts\Update.ps1" />
 		<None Remove="шаблон.docx" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include=".env" Condition="Exists('.env')">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+		</Content>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -53,9 +59,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Update=".env">
-		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
 		<None Update="KTRED_mileage.db">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
@@ -70,4 +73,19 @@
 	  </Page>
 	</ItemGroup>
 
+	<ItemGroup>
+		<Content Include="Scripts\Update.ps1">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+		</Content>
+	</ItemGroup>
+
+	<Target Name="CreateUpdateArchive" AfterTargets="Publish">
+		<PropertyGroup>
+			<ArchivePath>$(PublishDir)..\KTRED_mileage.zip</ArchivePath>
+		</PropertyGroup>
+
+		<Exec Command="powershell.exe -NoProfile -Command &quot;Get-ChildItem -LiteralPath '$(PublishDir)' -Force | Where-Object { $_.Name -ne '.env' } | Compress-Archive -DestinationPath '$(ArchivePath)' -Force&quot;" />
+	</Target>
 </Project>
