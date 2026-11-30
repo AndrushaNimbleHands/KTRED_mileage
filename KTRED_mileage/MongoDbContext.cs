@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DotNetEnv;
+using System.IO;
 
 namespace KTRED_mileage
 {
@@ -19,8 +21,18 @@ namespace KTRED_mileage
 
         public MongoDbContext()
         {
-            var client = new MongoClient("mongodb+srv://anastasia:qwerty1!@ktred.mvtd9.mongodb.net/?retryWrites=true&w=majority&appName=KTRED");
-            _database = client.GetDatabase("KTRED");
+            Env.Load(Path.Combine(AppContext.BaseDirectory, ".env"));
+
+            string connectionString =
+                Environment.GetEnvironmentVariable("MONGODB_CONNECTION_STRING")
+                ?? throw new InvalidOperationException("MongoDB connection string is missing.");
+
+            string databaseName =
+                Environment.GetEnvironmentVariable("MONGODB_DATABASE")
+                ?? "KTRED";
+
+            var client = new MongoClient(connectionString);
+            _database = client.GetDatabase(databaseName);
         }
 
         public async Task CreateCollectionIfNotExists(string collectionName)

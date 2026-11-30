@@ -26,7 +26,12 @@
                     <Border Grid.Column="0"
                             Style="{StaticResource Card}"
                             Margin="0,0,16,0">
-                        <StackPanel>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
                             <Button Name="GeneralMileageButton"
                                     Style="{StaticResource PrimaryButton}"
                                     Height="44"
@@ -174,8 +179,17 @@
                                           IsReadOnly="True"/>
                             </StackPanel>
                         </StackPanel>
-                    </Border>
-                    <Grid Grid.Column="1">
+
+                        <Button Grid.Row="1"
+                                Name="CheckUpdatesButton"
+                                Style="{StaticResource PrimaryButton}"
+                                Height="44"
+                                Margin="0,12,0,0"
+                                Content="Перевірити оновлення"
+                                Click="CheckUpdatesButton_Click"/>
+                        </Grid>
+                </Border>
+                <Grid Grid.Column="1">
                         <Border Style="{StaticResource Card}"
                                 Name="GeneralMileageDataGrid">  
                             <Grid>

@@ -1,0 +1,14 @@
+﻿# Environment files
+.env
+*.env
+.env.*
+!.env.example
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build results
+[Bb]in/
+[Oo]bj/

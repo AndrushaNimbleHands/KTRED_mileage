@@ -3000,6 +3000,32 @@ namespace KTRED_mileage
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
+
+        private async void CheckUpdatesButton_Click(object sender, RoutedEventArgs e)
+        {
+            IsEnabled = false;
+            CheckUpdatesButton.Content = "Перевірка оновлень...";
+            Mouse.OverrideCursor = Cursors.Wait;
+
+            try
+            {
+                await UpdateService.CheckForUpdatesAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не вдалося перевірити оновлення:\n{ex.Message}",
+                    "Помилка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                IsEnabled = true;
+                CheckUpdatesButton.Content = "Перевірити оновлення";
+                Mouse.OverrideCursor = null;
+            }
+        }
     }
 
 }
