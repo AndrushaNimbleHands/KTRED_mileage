@@ -2200,6 +2200,7 @@ namespace KTRED_mileage
                         Size = tyre.size ?? "",
                         Sort = tyre.sort ?? "",
                         Condition = tyre.condition ?? "",
+                        TotalMileage = GetTyreCurrentTotalMileage(tyreOperations),
 
                         FirstInstallDate = firstInstallation?.installDate,
 
@@ -2376,7 +2377,7 @@ namespace KTRED_mileage
 
             return value == "Усі" ? "" : value;
         }
-        private void ApplyTyreFilters()
+        private bool ApplyTyreFilters()
         {
             string yearText =
                 TyreFilterYearComboBox.SelectedItem?.ToString() ?? "Усі";
@@ -2459,6 +2460,49 @@ namespace KTRED_mileage
                     ContainsTyreFilterText(t.Sort, sort));
             }
 
+            string minText = TyreFilterMinMileageTextBox.Text.Trim();
+            string maxText = TyreFilterMaxMileageTextBox.Text.Trim();
+
+            double minMileage = 0;
+            double maxMileage = double.MaxValue;
+
+            if ((!string.IsNullOrWhiteSpace(minText) &&
+                 (!double.TryParse(minText, out minMileage) ||
+                  double.IsNaN(minMileage) ||
+                  double.IsInfinity(minMileage) ||
+                  minMileage < 0)) ||
+
+                (!string.IsNullOrWhiteSpace(maxText) &&
+                 (!double.TryParse(maxText, out maxMileage) ||
+                  double.IsNaN(maxMileage) ||
+                  double.IsInfinity(maxMileage) ||
+                  maxMileage < 0)) ||
+
+                minMileage > maxMileage)
+            {
+                MessageBox.Show(
+                    "Вкажіть коректний діапазон пробігу.",
+                    "Некоректні дані",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(minText))
+            {
+                query = query.Where(t =>
+                    t.TotalMileage.HasValue &&
+                    t.TotalMileage.Value >= minMileage);
+            }
+
+            if (!string.IsNullOrWhiteSpace(maxText))
+            {
+                query = query.Where(t =>
+                    t.TotalMileage.HasValue &&
+                    t.TotalMileage.Value <= maxMileage);
+            }
+
             _filteredTyreData = query.ToList();
 
             FilteredTyresDataGrid.ItemsSource = null;
@@ -2466,6 +2510,11 @@ namespace KTRED_mileage
 
             TyreFilterCountTextBlock.Text =
                 _filteredTyreData.Count.ToString();
+
+            TyreFilterCountTextBlock.Text =
+                _filteredTyreData.Count.ToString();
+
+            return true;
         }
         private static bool ContainsTyreFilterText(string source, string filter)
         {
@@ -2494,6 +2543,9 @@ namespace KTRED_mileage
             TyreFilterModelComboBox.SelectedIndex = 0;
             TyreFilterSizeComboBox.SelectedIndex = 0;
             TyreFilterSortComboBox.SelectedIndex = 0;
+
+            TyreFilterMinMileageTextBox.Clear();
+            TyreFilterMaxMileageTextBox.Clear();
 
             if (_tyreFilterLoaded)
             {
@@ -2562,6 +2614,16 @@ namespace KTRED_mileage
                 descriptions,
                 "Сорт",
                 TyreFilterSortComboBox.Text);
+
+            AddTyreTextFilterDescription(
+                descriptions,
+                "Мінімальний пробіг, км",
+                TyreFilterMinMileageTextBox.Text);
+
+            AddTyreTextFilterDescription(
+                descriptions,
+                "Максимальний пробіг, км",
+                TyreFilterMaxMileageTextBox.Text);
 
             return descriptions;
         }
@@ -2656,6 +2718,9 @@ namespace KTRED_mileage
 
                     sb.AppendLine(
                         $"   Позиція: {tyre.LastPosition}");
+
+                    sb.AppendLine(
+                        $"   Пробіг, км: {tyre.TotalMileage?.ToString("0.##") ?? "—"}");
 
                     sb.AppendLine();
 
@@ -2797,7 +2862,8 @@ namespace KTRED_mileage
                 "Перше встановлення",
                 "Статус",
                 "Тролейбус",
-                "Позиція"
+                "Позиція",
+                "Пробіг, км"
             };
 
             var headerRow = new W.TableRow();
@@ -2829,6 +2895,7 @@ namespace KTRED_mileage
                     tyre.InstallStatus,
                     tyre.LastTrolleybus,
                     tyre.LastPosition,
+                    tyre.TotalMileage?.ToString("0.##") ?? "—",
                 };
 
                 foreach (string value in values)
@@ -2954,7 +3021,8 @@ namespace KTRED_mileage
                 return false;
             }
 
-            ApplyTyreFilters();
+            if (!ApplyTyreFilters())
+                return false;
 
             if (_filteredTyreData.Count == 0)
             {

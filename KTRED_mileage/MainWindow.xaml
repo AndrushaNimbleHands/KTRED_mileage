@@ -2453,6 +2453,28 @@
                                               Style="{StaticResource TyreFilterComboBoxStyle}"/>
                                 </StackPanel>
                             </Grid>
+                            
+                            <StackPanel Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,24,0">
+                                <TextBlock Text="Пробіг, км:"
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource TyreCompactLabel}"
+                                           Margin="0,0,10,0"/>
+                                <TextBox x:Name="TyreFilterMinMileageTextBox"
+                                         Width="100"
+                                         Height="36"
+                                         ToolTip="Мінімальний пробіг"
+                                         VerticalContentAlignment="Center"/>
+                                <TextBlock Text="—"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0"/>
+                                <TextBox x:Name="TyreFilterMaxMileageTextBox"
+                                         Width="100"
+                                         Height="36"
+                                         ToolTip="Максимальний пробіг"
+                                         VerticalContentAlignment="Center"/>
+                            </StackPanel>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
 
@@ -2570,6 +2592,12 @@
                             <DataGridTextColumn Header="Позиція"
                                     Binding="{Binding LastPosition}"
                                     Width="90"/>
+                            <DataGridTextColumn Header="Пробіг, км"
+                                    Binding="{Binding TotalMileage,
+                                              StringFormat={}{0:0.##},
+                                              TargetNullValue=—}"
+                                    SortMemberPath="TotalMileage"
+                                    Width="110"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>

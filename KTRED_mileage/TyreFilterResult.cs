@@ -27,5 +27,7 @@ namespace KTRED_mileage
 
         public string LastTrolleybus { get; set; } = "";
         public string LastPosition { get; set; } = "";
+
+        public double? TotalMileage { get; set; }
     }
 }
