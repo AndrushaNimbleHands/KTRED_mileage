@@ -25,15 +25,20 @@ namespace KTRED_mileage
 
             string connectionString =
                 Environment.GetEnvironmentVariable("MONGODB_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("MongoDB connection string is missing.");
+                ?? throw new InvalidOperationException(
+                "MongoDB connection string is missing.");
+
+            var mongoUrl = new MongoUrl(connectionString);
 
             string databaseName =
-                Environment.GetEnvironmentVariable("MONGODB_DATABASE")
+                mongoUrl.DatabaseName
+                ?? Environment.GetEnvironmentVariable("MONGODB_DATABASE")
                 ?? "KTRED";
 
-            var client = new MongoClient(connectionString);
+            var client = new MongoClient(mongoUrl);
             _database = client.GetDatabase(databaseName);
         }
+
 
         public async Task CreateCollectionIfNotExists(string collectionName)
         {
