@@ -40,8 +40,9 @@ namespace KTRED_mileage
                     TimeSpan.FromSeconds(10);
 
                 var client = new MongoClient(settings);
-
-                var database = client.GetDatabase("KTRED");
+                var mongoUrl = new MongoUrl(connectionString);
+                string dbName = mongoUrl.DatabaseName ?? "KTRED";
+                var database = client.GetDatabase(dbName);
 
                 await database.RunCommandAsync<BsonDocument>(
                     new BsonDocument("ping", 1));
@@ -53,7 +54,7 @@ namespace KTRED_mileage
                 string content = string.Join(
                     Environment.NewLine,
                     $"MONGODB_CONNECTION_STRING={connectionString}",
-                    "MONGODB_DATABASE=KTRED",
+                    $"MONGODB_DATABASE={dbName}",
                     "GITHUB_OWNER=AndrushaNimbleHands",
                     "GITHUB_REPOSITORY=KTRED_mileage");
 
